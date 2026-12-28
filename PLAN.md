@@ -28,7 +28,7 @@ You are a cat. The human has left the room. Everything on the shelves must go.
 | Plant pot | Heavy, good for smashing other things | 150 |
 | Book | Does not break, works as a domino | 20 |
 | Yarn ball | Bouncy, rolls a long way | 30 |
-| Fishbowl | Must NOT break: costs 200 points | -200 |
+| Fishbowl | Must NOT break | -200 |
 
 ## Levels in version 1
 
@@ -61,6 +61,7 @@ src/
   main.ts       start-up and game loop
   game.ts       state: menu, playing, paused, results
   physics.ts    Matter.js world, impacts and breaking
+  round.ts      one attempt: pounces, timer, ending
   input.ts      drag to aim
   scoring.ts    points, combos, stars (no drawing code)
   levels.ts     level data
