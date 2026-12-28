@@ -72,6 +72,12 @@ export class Effects {
     });
   }
 
+  treat(at: Vec): void {
+    this.popups.push({
+      x: Math.min(1160, Math.max(120, at.x)), y: Math.max(70, at.y), text: '+1 pounce', color: '#ffe08a', size: 34, age: 0,
+    });
+  }
+
   step(): void {
     const dt = 1 / 60;
     this.shake = this.shake < 0.3 ? 0 : this.shake * 0.88;

@@ -58,6 +58,8 @@ export interface PhysicsHooks {
   onFloor(item: Item): void;
   /** Anything solid touching anything else; speed is the closing speed. */
   onBump(speed: number, at: Vec, cat: boolean): void;
+  /** The cat bounced off a bed. */
+  onBounce(at: Vec): void;
 }
 
 /** The room: Matter.js bodies, one-way platforms for the cat, and breaking. No drawing. */
@@ -72,6 +74,9 @@ export class Room {
   private readonly byBody = new Map<Matter.Body, Item>();
   private pending = new Set<Item>();
   private live = false;
+  private readonly beds = new Set<Matter.Body>();
+  private landing = 0; // speed of the cat's latest landing on a bed
+  private bounced = false;
 
   constructor(level: LevelDef, private readonly hooks: PhysicsHooks) {
     this.platforms = level.platforms;
@@ -92,6 +97,9 @@ export class Room {
         collisionFilter: { category: platformBit(i), mask: -1 },
       }),
     );
+    shelves.forEach((body, i) => {
+      if (level.platforms[i].style === 'bed') this.beds.add(body);
+    });
     for (const def of level.items) this.addItem(def.kind, def.x, level.platforms[def.on].y);
 
     this.cat = Bodies.circle(level.catX, FLOOR_Y - CAT_R, CAT_R, {
@@ -122,6 +130,7 @@ export class Room {
     for (let i = 0; i < SUBSTEPS; i++) {
       this.updatePlatforms();
       Engine.update(this.engine, SUB_MS);
+      if (this.landing > 0) this.bounce();
       for (const item of this.pending) {
         Composite.remove(this.engine.world, item.body);
         this.byBody.delete(item.body);
@@ -141,6 +150,7 @@ export class Room {
         if (this.solid[i] && Math.abs(bottom - p.y) < 8) this.dropping[i] = true;
       });
     }
+    this.bounced = false;
     Body.setVelocity(this.cat, v);
   }
 
@@ -188,6 +198,15 @@ export class Room {
     this.cat.collisionFilter.mask = mask;
   }
 
+  /** The first bounce after a pounce is a big one; later ones fade so the cat can settle. */
+  private bounce(): void {
+    const up = this.bounced ? this.landing * 0.45 : Math.min(MAX_SPEED, this.landing * 1.3);
+    this.landing = 0;
+    this.bounced = true;
+    Body.setVelocity(this.cat, { x: this.catVelocity.x, y: -up });
+    this.hooks.onBounce({ ...this.cat.position });
+  }
+
   private collide(pair: Matter.Pair): void {
     const { bodyA, bodyB, collision } = pair;
     const va = Body.getVelocity(bodyA);
@@ -197,6 +216,10 @@ export class Room {
     const hasCat = bodyA === this.cat || bodyB === this.cat;
     this.strike(bodyA, bodyB, speed);
     this.strike(bodyB, bodyA, speed);
+    if (hasCat && speed > 5 && (this.beds.has(bodyA) || this.beds.has(bodyB))) {
+      this.landing = speed;
+      return;
+    }
     if (speed > 2) {
       const small = bodyA.isStatic ? bodyB : bodyA;
       this.hooks.onBump(speed, { ...small.position }, hasCat);
@@ -206,6 +229,7 @@ export class Room {
   private strike(target: Matter.Body, other: Matter.Body, speed: number): void {
     const item = this.byBody.get(target);
     if (!item || item.broken) return;
+    if (this.beds.has(other)) return; // a soft landing
     let force = speed;
     if (other === this.cat) force *= 0.55; // paws are soft
     else if (!other.isStatic) force *= Math.min(1.5, Math.max(0.5, other.mass / target.mass));

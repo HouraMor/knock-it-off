@@ -141,6 +141,39 @@ export function drawItem(c: Ctx, kind: ItemKind, id: number, time: number): void
   }
 }
 
+/** A fish-shaped biscuit, bobbing in the air. */
+export function drawTreat(c: Ctx, time: number): void {
+  c.save();
+  c.translate(0, Math.sin(time * 2.5) * 4);
+  c.fillStyle = '#ffe08a2e';
+  c.beginPath();
+  c.arc(0, 0, 27 + Math.sin(time * 4) * 2, 0, Math.PI * 2);
+  c.fill();
+  c.rotate(Math.sin(time * 1.7) * 0.15);
+  c.scale(1.2, 1.2);
+  c.fillStyle = '#e8b060';
+  c.strokeStyle = '#9c6428';
+  c.lineWidth = 2.5;
+  c.lineJoin = 'round';
+  c.beginPath();
+  c.moveTo(-9, 0);
+  c.quadraticCurveTo(4, -17, 19, 0);
+  c.quadraticCurveTo(4, 17, -9, 0);
+  c.lineTo(-19, -9);
+  c.lineTo(-16, 0);
+  c.lineTo(-19, 9);
+  c.closePath();
+  c.fill();
+  c.stroke();
+  c.fillStyle = '#9c6428';
+  for (const [x, y] of [[11, -2], [2, -3], [3, 4], [-4, 0]]) {
+    c.beginPath();
+    c.arc(x, y, 1.7, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.restore();
+}
+
 export function box(c: Ctx, x: number, y: number, w: number, h: number, r: number): void {
   c.beginPath();
   c.moveTo(x + r, y);

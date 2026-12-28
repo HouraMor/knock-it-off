@@ -8,7 +8,7 @@ import { Round } from '../src/round';
 
 const level = LEVELS[Number(process.argv[2] ?? 1) - 1];
 const tries = Number(process.argv[3] ?? 35);
-const deadline = Date.now() + 50_000;
+const deadline = Date.now() + 40_000;
 
 function play(shots: Vec[]): Round {
   const round = new Round(level);
@@ -32,21 +32,25 @@ const shot = (): Vec => {
   return { x: +(Math.cos(angle) * speed).toFixed(1), y: +(Math.sin(angle) * speed).toFixed(1) };
 };
 
-const randomScores = Array.from({ length: 25 }, () =>
-  play(Array.from({ length: level.pounces }, shot)).score,
+const randomScores = Array.from({ length: 15 }, () =>
+  play(Array.from({ length: 10 }, shot)).score,
 ).sort((a, b) => a - b);
 
 const best: Vec[] = [];
 let bestScore = 0;
 let tested = 0;
-for (let p = 0; p < level.pounces; p++) {
+let extra = 0;
+for (let p = 0; p < level.pounces + extra; p++) {
   let pick: Vec | null = null;
-  let pickScore = -Infinity;
+  let pickScore = 0;
+  let pickValue = -Infinity;
   for (let i = 0; i < tries && Date.now() < deadline; i++) {
     const s = shot();
-    const score = play([...best, s]).score;
+    const round = play([...best, s]);
+    const eaten = (level.treats?.length ?? 0) - round.treats.length;
+    const value = round.score + 200 * eaten; // a biscuit is worth going for
     tested++;
-    if (score > pickScore) [pick, pickScore] = [s, score];
+    if (value > pickValue) [pick, pickScore, pickValue, extra] = [s, round.score, value, eaten];
   }
   if (!pick) break;
   best.push(pick);
@@ -55,8 +59,9 @@ for (let p = 0; p < level.pounces; p++) {
 console.log(
   JSON.stringify({
     level: level.id,
-    random: { low: randomScores[2], median: randomScores[12], high: randomScores[22] },
+    random: { low: randomScores[1], median: randomScores[7], high: randomScores[13] },
     bestScore,
+    treats: extra,
     tested,
     best,
   }),

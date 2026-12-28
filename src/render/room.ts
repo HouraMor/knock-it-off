@@ -122,7 +122,21 @@ export function drawDoor(c: Ctx, glow: number, open: boolean): void {
   }
 }
 
+/** A plump cat bed standing on the floor. */
+function drawBed(c: Ctx, p: PlatformDef): void {
+  const h = FLOOR_Y - p.y;
+  c.fillStyle = '#7a4f9e';
+  box(c, p.x, p.y + 6, p.w, h - 6, 20);
+  c.fillStyle = '#9a6cc0';
+  box(c, p.x + 5, p.y + 22, p.w - 10, h - 28, 11);
+  c.fillStyle = '#f7d9e8';
+  box(c, p.x + 10, p.y, p.w - 20, 22, 11);
+  c.fillStyle = '#e5b5cf';
+  for (let x = p.x + 36; x < p.x + p.w - 24; x += 30) c.fillRect(x, p.y + 5, 3, 11);
+}
+
 export function drawPlatform(c: Ctx, p: PlatformDef): void {
+  if (p.style === 'bed') return drawBed(c, p);
   const under = p.y + PLATFORM_H;
   if (p.style === 'counter') {
     c.fillStyle = '#56796f';

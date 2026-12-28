@@ -59,6 +59,16 @@ body {
   #hint::after { content: 'Turn your phone sideways for a bigger room.'; display: block; opacity: 0.75; font-size: 14px; margin-top: 4px; }
 }
 
+@media (max-width: 500px) {
+  #score, #timer { font-size: 22px; }
+  #hud .score { gap: 6px; }
+  #hud .stars svg { width: 14px; height: 14px; }
+  #hud .right { gap: 5px; }
+  #pounces { gap: 1px; margin-right: 1px; }
+  #pounces svg { width: 13px; height: 13px; }
+  #mute, #pause { width: 40px; height: 40px; padding: 8px; }
+}
+
 #overlay {
   position: absolute; inset: 0; display: flex; padding: 16px; overflow: auto;
   background: #0b102299;
@@ -87,7 +97,11 @@ body {
 .levels small { font-size: 13px; }
 @media (min-width: 640px) {
   .panel:has(.levels), .panel:has(.cats) { width: min(700px, 100%); }
-  .levels { grid-template-rows: repeat(5, auto); grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .panel:has(.levels) { width: min(960px, 100%); }
+  .levels { grid-template-rows: repeat(8, auto); grid-auto-flow: column; grid-auto-columns: 1fr; }
+}
+@media (min-width: 900px) {
+  .levels { grid-template-rows: repeat(5, auto); }
 }
 .cats { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
 .cats button {
@@ -114,10 +128,9 @@ button:focus-visible { outline: 3px solid #4f7cff; outline-offset: 2px; }
   .panel { padding: 12px 22px; }
   .panel h1 { font-size: 30px; }
   .panel p { margin-top: 4px; }
-  .levels { margin-top: 12px; gap: 6px; }
-  .levels button { min-height: 40px; padding: 4px 14px; }
+  .levels { margin-top: 10px; gap: 5px; grid-template-rows: repeat(5, auto); }
+  .levels button { min-height: 40px; padding: 4px 10px; gap: 4px; font-size: 14px; }
   .panel .actions { margin-top: 12px; }
-  .levels button { font-size: 15px; }
   .panel .stars svg { width: 36px; height: 36px; }
   .levels .stars svg { width: 15px; height: 15px; }
 }

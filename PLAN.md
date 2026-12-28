@@ -87,4 +87,5 @@ Level editor, online leaderboard, music.
 ## Added after version 1
 
 - Five more levels: The Pantry, The Study, The Greenhouse, The Aquarium, Grandma's Cabinet
+- Fish biscuits (extra pounce) and bouncy cat beds, with five levels built around them: Snack Time, The Nap Room, The Attic, Laundry Day, Midnight Feast
 - Eight cats unlocked with stars, three of them long-haired (looks only)

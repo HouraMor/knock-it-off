@@ -4,7 +4,7 @@ import type { Round } from '../round';
 import type { Skin } from '../skins';
 import { drawCat, type CatPose } from './cat';
 import type { Effects } from './effects';
-import { drawItem } from './items';
+import { drawItem, drawTreat } from './items';
 import { drawDoor, drawPlatform, drawRoom } from './room';
 
 /** Side of a square that holds the cat in any pose. */
@@ -52,6 +52,13 @@ export class View {
       c.translate(item.body.position.x, item.body.position.y);
       c.rotate(item.body.angle);
       drawItem(c, item.kind, item.body.id, time);
+      c.restore();
+    }
+
+    for (const at of round.treats) {
+      c.save();
+      c.translate(at.x, at.y);
+      drawTreat(c, time + at.x);
       c.restore();
     }
 

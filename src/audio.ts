@@ -54,6 +54,16 @@ export class Sound {
     this.meow(620, 0.22);
   }
 
+  bounce(): void {
+    this.tone('sine', 130, 420, 0.28, 0.5);
+  }
+
+  treat(): void {
+    this.hiss(0.07, 1800, 0.4); // crunch
+    this.tone('triangle', 660, 660, 0.12, 0.3, 0.08);
+    this.tone('triangle', 990, 990, 0.25, 0.3, 0.18);
+  }
+
   footstep(urgency: number): void {
     this.tone('sine', 85, 40, 0.16, 0.3 + 0.7 * urgency);
     this.hiss(0.06, 250, 0.2 + 0.3 * urgency);

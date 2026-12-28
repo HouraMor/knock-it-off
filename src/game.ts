@@ -121,6 +121,13 @@ export class Game {
           this.effects.shed(this.round.room.cat.position, [this.skin.fur, this.skin.tail, this.skin.chest]);
         }
         break;
+      case 'bounce':
+        this.sound.bounce();
+        break;
+      case 'treat':
+        this.effects.treat(event.at);
+        this.sound.treat();
+        break;
       case 'footstep':
         this.sound.footstep(event.urgency);
         break;
@@ -171,7 +178,7 @@ export class Game {
     this.screen = 'menu';
     this.aim.cancel();
     this.resultsIn = 0;
-    if (this.round.over || this.round.pouncesLeft < this.round.level.pounces) {
+    if (this.round.started) {
       this.round = new Round(LEVELS[this.index]);
       this.effects = new Effects(this.calm);
     }
@@ -311,7 +318,7 @@ export class Game {
     el('timer').textContent = String(seconds);
     el('timer').classList.toggle('late', seconds <= 10);
     const paws = el('pounces');
-    paws.innerHTML = Array.from({ length: level.pounces }, (_, i) =>
+    paws.innerHTML = Array.from({ length: Math.max(level.pounces, pouncesLeft) }, (_, i) =>
       svg(PAW, i < pouncesLeft ? '' : 'used'),
     ).join('');
     paws.setAttribute('role', 'img');

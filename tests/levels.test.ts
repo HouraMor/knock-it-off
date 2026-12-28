@@ -17,6 +17,18 @@ describe.each(LEVELS)('$name', (level) => {
     expect(level.stars[2]).toBeGreaterThan(level.stars[1]);
   });
 
+  it('floats treats in free space inside the room', () => {
+    for (const t of level.treats ?? []) {
+      expect(t.x > 30 && t.x < WIDTH - 30 && t.y > 30 && t.y < FLOOR_Y - 30).toBe(true);
+      for (const it of level.items) {
+        const s = ITEM_SPECS[it.kind];
+        const p = level.platforms[it.on];
+        const clear = Math.abs(t.x - it.x) > s.w / 2 + 18 || t.y < p.y - s.h - 18 || t.y > p.y + 18;
+        expect(clear, `treat at ${t.x},${t.y} touches ${it.kind} at ${it.x}`).toBe(true);
+      }
+    }
+  });
+
   it('keeps platforms in the room and items on platforms without overlaps', () => {
     for (const p of level.platforms) {
       expect(p.x).toBeGreaterThanOrEqual(0);

@@ -1,5 +1,5 @@
 import type { ItemKind, LevelDef } from './levels';
-import { MAX_SPEED, Room, type Item, type Vec } from './physics';
+import { CAT_R, MAX_SPEED, Room, type Item, type Vec } from './physics';
 import { POINTS, ScoreKeeper, starsFor } from './scoring';
 
 export type EndReason = 'time' | 'pounces' | 'cleared';
@@ -9,11 +9,14 @@ export type RoundEvent =
   | { type: 'award'; kind: ItemKind; at: Vec; points: number; multiplier: number }
   | { type: 'bump'; speed: number; at: Vec; cat: boolean }
   | { type: 'pounce' }
+  | { type: 'bounce'; at: Vec }
+  | { type: 'treat'; at: Vec }
   | { type: 'footstep'; urgency: number }
   | { type: 'end'; reason: EndReason; score: number; stars: number };
 
 const DT = 1 / 60;
 const WARNING_SECONDS = 10;
+const TREAT_R = 20;
 
 /** One attempt at a level: rules only, so it runs the same in tests and in the browser. */
 export class Round {
@@ -22,7 +25,9 @@ export class Round {
   pouncesLeft: number;
   timeLeft: number;
   over = false;
-  private started = false;
+  started = false;
+  /** Biscuits not eaten yet. */
+  treats: Vec[];
   private clock = 0;
   private sincePounce = Infinity;
   private restFrames = 0;
@@ -31,6 +36,7 @@ export class Round {
   constructor(readonly level: LevelDef) {
     this.pouncesLeft = level.pounces;
     this.timeLeft = level.seconds;
+    this.treats = [...(level.treats ?? [])];
     this.room = new Room(level, {
       onBreak: (item) => {
         this.events.push({
@@ -44,6 +50,7 @@ export class Round {
       onFloor: (item) => {
         if (POINTS[item.kind] > 0) this.award(item);
       },
+      onBounce: (at) => this.events.push({ type: 'bounce', at }),
       onBump: (speed, at, cat) => this.events.push({ type: 'bump', speed, at, cat }),
     });
   }
@@ -82,6 +89,7 @@ export class Round {
     const v = this.room.catVelocity;
     this.restFrames = Math.hypot(v.x, v.y) < 0.6 ? this.restFrames + 1 : 0;
     if (this.over || !this.started) return;
+    this.eatTreats();
 
     const before = this.timeLeft;
     this.timeLeft = Math.max(0, before - DT);
@@ -106,6 +114,16 @@ export class Round {
     const events = this.events;
     this.events = [];
     return events;
+  }
+
+  private eatTreats(): void {
+    const cat = this.room.cat.position;
+    this.treats = this.treats.filter((at) => {
+      if (Math.hypot(at.x - cat.x, at.y - cat.y) > CAT_R + TREAT_R) return true;
+      this.pouncesLeft++;
+      this.events.push({ type: 'treat', at });
+      return false;
+    });
   }
 
   private award(item: Item): void {
