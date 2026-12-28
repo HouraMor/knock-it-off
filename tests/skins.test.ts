@@ -36,3 +36,10 @@ it('counts stars across levels and remembers the chosen cat', () => {
   expect(totalStars(p, LEVELS)).toBe(5);
   expect(new Progress(store).skin).toBe('tuxedo');
 });
+
+it('spreads the cats over the whole game, with a few stars to spare for the last one', () => {
+  const costs = SKINS.map((s) => s.stars);
+  costs.slice(1).forEach((n, i) => expect(n - costs[i]).toBeLessThanOrEqual(15));
+  expect(costs[costs.length - 1]).toBeGreaterThan(LEVELS.length * 3 * 0.8);
+  expect(costs[costs.length - 1]).toBeLessThanOrEqual(LEVELS.length * 3 - 5);
+});

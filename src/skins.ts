@@ -1,7 +1,8 @@
 import type { LevelDef } from './levels';
 import type { Progress } from './storage';
 
-export type Pattern = 'tabby' | 'tuxedo' | 'plain' | 'points' | 'calico' | 'wrinkles' | 'stars';
+export type Pattern = 'tabby' | 'tuxedo' | 'plain' | 'points' | 'calico' | 'wrinkles' | 'stars' | 'spots';
+export type Outfit = 'gnome' | 'captain' | 'scarf' | 'bell';
 
 /** How a cat looks. Skins never change how the game plays. */
 export interface Skin {
@@ -21,6 +22,7 @@ export interface Skin {
   eyes: string;
   /** Soft outline that keeps dark cats visible against the night. */
   rim?: string;
+  wears?: Outfit;
 }
 
 export const SKINS: Skin[] = [
@@ -63,6 +65,36 @@ export const SKINS: Skin[] = [
     id: 'midnight', name: 'Midnight Angora', stars: 26, pattern: 'stars', longHair: true,
     fur: '#3a3f86', mark: '#ffe08a', chest: '#5d66b8', paws: '#5d66b8',
     ears: '#3a3f86', tail: '#4b3f94', tailTip: '#8f7be0', eyes: '#ffe08a', rim: '#a9b8ff',
+  },
+  {
+    id: 'bengal', name: 'Bengal', stars: 34, pattern: 'spots', longHair: false,
+    fur: '#e3a75c', mark: '#6b3f24', chest: '#fdeed3', paws: '#e3a75c',
+    ears: '#e3a75c', tail: '#c98a45', tailTip: '#6b3f24', eyes: '#8fe07a',
+  },
+  {
+    id: 'ragdoll', name: 'Ragdoll', stars: 45, pattern: 'points', longHair: true,
+    fur: '#f3e9e2', mark: '#8d7f92', chest: '#ffffff', paws: '#ffffff',
+    ears: '#8d7f92', tail: '#8d7f92', tailTip: '#75687c', eyes: '#5fb4ff',
+  },
+  {
+    id: 'gnome', name: 'Garden Gnome', stars: 56, pattern: 'tabby', longHair: false, wears: 'gnome',
+    fur: '#a3abb8', mark: '#6d7686', chest: '#ffffff', paws: '#ffffff',
+    ears: '#a3abb8', tail: '#a3abb8', tailTip: '#ffffff', eyes: '#a8dd76',
+  },
+  {
+    id: 'captain', name: 'The Captain', stars: 68, pattern: 'plain', longHair: false, wears: 'captain',
+    fur: '#fbf6ee', mark: '#d8cabd', chest: '#ffffff', paws: '#f0dfc6',
+    ears: '#fbf6ee', tail: '#efe4d6', tailTip: '#fbf6ee', eyes: '#58c4d8',
+  },
+  {
+    id: 'forest', name: 'Snow Forest Cat', stars: 80, pattern: 'tabby', longHair: true, wears: 'scarf',
+    fur: '#8b97ad', mark: '#56617a', chest: '#f4f8fc', paws: '#f4f8fc',
+    ears: '#8b97ad', tail: '#76829a', tailTip: '#f4f8fc', eyes: '#ffd75e',
+  },
+  {
+    id: 'lucky', name: 'Lucky Cat', stars: 95, pattern: 'plain', longHair: false, wears: 'bell',
+    fur: '#f7c948', mark: '#d9a227', chest: '#fff0b8', paws: '#fff0b8',
+    ears: '#f7c948', tail: '#eab72f', tailTip: '#fff0b8', eyes: '#7fe0a0',
   },
 ];
 

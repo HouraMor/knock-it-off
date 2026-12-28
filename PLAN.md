@@ -91,3 +91,4 @@ Level editor, online leaderboard, music.
 - Eight cats unlocked with stars, three of them long-haired (looks only)
 - Twenty more levels in five new places: Town, Garden, Beach, Rooftops and Snow, with outdoor backgrounds and a menu page for each place
 - Four new things to knock over: gnome (120 points, sturdy), sandcastle (80, crumbles easily), lantern (90) and snowman (110)
+- Six more cats for the later stars (34 to 95), four of them dressed for the garden, the beach, the snow and good luck

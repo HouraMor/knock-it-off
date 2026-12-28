@@ -1,4 +1,4 @@
-import type { Skin } from '../skins';
+import type { Outfit, Skin } from '../skins';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -101,6 +101,9 @@ function body(c: Ctx, skin: Skin, x: number, y: number, shape: () => void): void
       ellipse(c, x + 20, y - 7, 9, 7);
       ellipse(c, x + 9, y + 16, 7, 6);
       break;
+    case 'spots':
+      for (const [sx, sy] of [[0, 0], [9, -6], [18, -10], [4, 9], [14, 3], [24, -2], [10, 14]]) rosette(c, x + sx, y + sy);
+      break;
     case 'wrinkles':
       c.lineWidth = 1.6;
       for (let i = 0; i < 4; i++) {
@@ -164,6 +167,16 @@ function head(
       line(c, 0, -15, 0, -9);
       line(c, -6, -14, -5, -10);
       line(c, 6, -14, 5, -10);
+      break;
+    case 'spots':
+      c.lineWidth = 2.6;
+      line(c, -3, -15, -2, -9);
+      line(c, 3, -15, 2, -9);
+      for (const side of [-1, 1]) {
+        ellipse(c, side * 9, -12, 2, 1.6);
+        line(c, side * 16, -1, side * 21, -3);
+        line(c, side * 16, 4, side * 21, 5);
+      }
       break;
     case 'points':
       ellipse(c, 0, 5, 14, 13);
@@ -230,7 +243,76 @@ function head(
       line(c, side * 12, 8, side * 27, 9);
     }
   }
+  if (skin.wears) outfit(c, skin.wears);
   c.restore();
+}
+
+/** A dark ring with a gap, like the spots on a leopard. */
+function rosette(c: Ctx, x: number, y: number): void {
+  c.lineWidth = 2.2;
+  c.beginPath();
+  c.arc(x, y, 2.7, x, x + 4.6);
+  c.stroke();
+}
+
+/** Drawn with the head, so it moves with it in every pose. */
+function outfit(c: Ctx, kind: Outfit): void {
+  switch (kind) {
+    case 'gnome':
+      c.fillStyle = '#d9483f';
+      c.beginPath();
+      c.moveTo(-12, -12);
+      c.quadraticCurveTo(-6, -22, -3, -33);
+      c.quadraticCurveTo(6, -24, 12, -12);
+      c.quadraticCurveTo(0, -17, -12, -12);
+      c.fill();
+      c.strokeStyle = '#b2362f';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(-12, -12);
+      c.quadraticCurveTo(0, -17, 12, -12);
+      c.stroke();
+      break;
+    case 'captain':
+      c.fillStyle = '#ffffff';
+      ellipse(c, 0, -22, 15, 7);
+      c.fillStyle = '#2b4a7d';
+      c.fillRect(-11, -20, 22, 6);
+      c.fillStyle = '#1d3357';
+      ellipse(c, 0, -13.5, 12, 2.6);
+      c.fillStyle = '#ffd36b';
+      ellipse(c, 0, -19, 3, 3);
+      break;
+    case 'scarf':
+      c.strokeStyle = '#d9483f';
+      c.lineWidth = 7;
+      c.beginPath();
+      c.moveTo(-14, 15);
+      c.quadraticCurveTo(0, 23, 14, 15);
+      c.stroke();
+      line(c, -8, 19, -11, 32);
+      c.strokeStyle = '#fff0da';
+      c.lineWidth = 2.5;
+      line(c, -13.5, 27, -7, 28.5);
+      line(c, 3, 16, 4, 22);
+      break;
+    case 'bell':
+      c.strokeStyle = '#d9483f';
+      c.lineWidth = 4.5;
+      c.beginPath();
+      c.moveTo(-13, 14);
+      c.quadraticCurveTo(0, 21, 13, 14);
+      c.stroke();
+      c.fillStyle = '#fff3c4';
+      ellipse(c, 1, 21, 5.5, 5.5);
+      c.strokeStyle = '#a8741c';
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.arc(1, 21, 5.5, 0, Math.PI * 2);
+      c.stroke();
+      line(c, 1, 22, 1, 26);
+      break;
+  }
 }
 
 function tail(

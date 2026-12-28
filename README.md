@@ -12,9 +12,9 @@ There are 35 levels in six places: the house, shops around town, a garden, a bea
 
 ![Four outdoor levels: a garden with gnomes, a beach at sunset, chimneys at night and snowmen in the mountains](docs/outdoors.jpg)
 
-Stars also unlock new cats, eight in all, from a tuxedo to a very fluffy Maine Coon. Cats only change how you look, not how you play.
+Stars also unlock new cats, fourteen in all, from a tuxedo to a very fluffy Maine Coon to a golden Lucky Cat. Cats only change how you look, not how you play.
 
-<img src="docs/cats.png" width="480" alt="The eight cats: Ginger, Tuxedo, Persian, Siamese, Maine Coon, Calico, Sphynx and Midnight Angora">
+<img src="docs/cats.png" width="720" alt="The fourteen cats, from Ginger to Lucky Cat">
 
 | Control | Action |
 |---|---|
