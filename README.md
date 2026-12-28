@@ -2,11 +2,15 @@
 
 A browser game about a cat, some shelves, and everything on them.
 
+![A ginger cat pounces between shelves, smashing vases and mugs for a x5 combo, until the human opens the door](docs/gameplay.gif)
+
 Drag back and let go to pounce. Knock things off before the human comes back. Breaking things quickly one after another multiplies your points, up to x5. Leave the fishbowls alone.
 
 Fish biscuits give you an extra pounce. Cat beds bounce you higher, and things that fall on them do not break.
 
 There are fifteen levels. Stars also unlock new cats, eight in all, from a tuxedo to a very fluffy Maine Coon. Cats only change how you look, not how you play.
+
+<img src="docs/cats.png" width="480" alt="The eight cats: Ginger, Tuxedo, Persian, Siamese, Maine Coon, Calico, Sphynx and Midnight Angora">
 
 | Control | Action |
 |---|---|
