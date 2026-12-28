@@ -4,10 +4,13 @@ import type { Round } from '../round';
 import type { Skin } from '../skins';
 import { drawCat, type CatPose } from './cat';
 import type { Effects } from './effects';
+import { drawHuman, type Outdoors } from './human';
 import { drawItem, drawTreat } from './items';
 import { drawSnowfall } from './outdoors';
 import { drawDoor, drawPlatform, drawPosts, drawRoom } from './room';
 
+/** Where the human stops outdoors. */
+const HUMAN_X = 1165;
 /** Side of a square that holds the cat in any pose. */
 const CAT_BOX = 160;
 
@@ -20,6 +23,7 @@ export class View {
   private left = 0;
   private top = 0;
   private facing = 1;
+  private humanX = Infinity;
   private readonly sprite = document.createElement('canvas');
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly calm: boolean) {
@@ -45,9 +49,12 @@ export class View {
 
     const shake = effects.shake;
     this.place(c, (Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
-    drawDoor(c, Math.max(0, 1 - round.timeLeft / 10), round.over);
+    const scene = round.level.scene ?? 'house';
+    const near = Math.max(0, 1 - round.timeLeft / 10);
+    if (scene === 'house') drawDoor(c, near, round.over);
     drawPosts(c, round.level);
-    for (const p of round.level.platforms) drawPlatform(c, p, round.level.scene);
+    for (const p of round.level.platforms) drawPlatform(c, p, scene);
+    if (scene !== 'house') this.drawHuman(scene, near, round.over, time);
 
     for (const item of round.room.items) {
       c.save();
@@ -66,8 +73,22 @@ export class View {
 
     if (pull) this.drawPath(round.room.cat.position, pull);
     this.drawCat(round, skin, pull, time);
-    if (round.level.scene === 'snow') drawSnowfall(c, this.calm ? 0 : time);
+    if (scene === 'snow') drawSnowfall(c, this.calm ? 0 : time);
     effects.draw(c);
+  }
+
+  /** Outdoors there is no door: the human walks in from the side as time runs out. */
+  private drawHuman(scene: Outdoors, near: number, over: boolean, time: number): void {
+    const away = (this.canvas.width - this.left) / this.scale + 80; // just out of sight
+    if (!over) {
+      this.humanX = away - near * (away - HUMAN_X - 50);
+      if (near === 0) return;
+    } else {
+      this.humanX = Math.min(this.humanX, away);
+      this.humanX = this.calm ? HUMAN_X : this.humanX + (HUMAN_X - this.humanX) * 0.08;
+    }
+    const walking = !this.calm && (!over || this.humanX > HUMAN_X + 4);
+    drawHuman(this.c, scene, this.humanX, walking ? Math.sin(time * (over ? 13 : 7)) : 0);
   }
 
   private drawCat(round: Round, skin: Skin, pull: Vec | null, time: number): void {

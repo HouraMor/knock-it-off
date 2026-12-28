@@ -175,9 +175,8 @@ export function drawPosts(c: Ctx, level: LevelDef): void {
   c.globalAlpha = 0.6;
   for (const p of level.platforms) {
     if (p.style !== 'shelf') continue;
-    // Past x = 1040 the posts would stand in front of the door.
     for (const x of [p.x + 18, p.x + p.w - 28]) {
-      if (x < 1040) c.fillRect(x, p.y + PLATFORM_H, 10, FLOOR_Y - p.y - PLATFORM_H);
+      c.fillRect(x, p.y + PLATFORM_H, 10, FLOOR_Y - p.y - PLATFORM_H);
     }
   }
   c.globalAlpha = 1;

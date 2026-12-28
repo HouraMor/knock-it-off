@@ -77,21 +77,39 @@ function hills(c: Ctx, color: string, y: number, height: number, length: number,
   c.fill();
 }
 
-/** The wall and roof around the door the human comes out of. */
-function hut(c: Ctx, wall: string, line: string, roof: string, snowy = false): void {
-  const x = 1050;
-  const w = 212;
-  const top = 338;
-  c.fillStyle = wall;
-  c.fillRect(x, top, w, FLOOR_Y - top);
-  c.fillStyle = line;
-  for (let y = top + 26; y < FLOOR_Y; y += 26) c.fillRect(x, y, w, 3);
-  c.fillStyle = roof;
-  poly(c, [x - 26, top + 6], [x + 34, top - 54], [x + w - 34, top - 54], [x + w + 26, top + 6]);
-  if (snowy) {
-    c.fillStyle = '#f4fafd';
-    poly(c, [x - 8, top - 14], [x + 34, top - 60], [x + w - 34, top - 60], [x + w + 8, top - 14],
-      [x + w - 40, top - 26], [x + w - 80, top - 12], [x + 90, top - 28], [x + 40, top - 12]);
+/** A round tank on legs, like the ones on old city roofs. */
+function waterTower(c: Ctx, x: number): void {
+  c.strokeStyle = '#33294a';
+  c.lineWidth = 8;
+  c.beginPath();
+  for (const dx of [-48, 0, 48]) {
+    c.moveTo(x + dx * 0.8, 470);
+    c.lineTo(x + dx, 600);
+  }
+  c.moveTo(x - 44, 540);
+  c.lineTo(x + 44, 540);
+  c.stroke();
+  c.fillStyle = '#5b4460';
+  c.fillRect(x - 56, 366, 112, 108);
+  c.fillStyle = '#6c5270';
+  for (let k = -56; k < 56; k += 28) c.fillRect(x + k, 366, 14, 108);
+  c.fillStyle = '#3d3154';
+  c.fillRect(x - 58, 388, 116, 6);
+  c.fillRect(x - 58, 446, 116, 6);
+  poly(c, [x - 66, 368], [x, 322], [x + 66, 368]);
+}
+
+function parasol(c: Ctx, x: number): void {
+  c.fillStyle = '#fff4dc';
+  c.fillRect(x - 4, 420, 8, FLOOR_Y - 414);
+  for (let k = 0; k < 6; k++) {
+    c.fillStyle = k % 2 ? '#fff4dc' : '#e2604f';
+    c.beginPath(); // stripes that meet at the top
+    c.moveTo(x, 404);
+    c.quadraticCurveTo(x - 78 + k * 26, 412, x - 108 + k * 36, 476);
+    c.lineTo(x - 72 + k * 36, 476);
+    c.quadraticCurveTo(x - 52 + k * 26, 412, x, 404);
+    c.fill();
   }
 }
 
@@ -125,7 +143,6 @@ function garden(c: Ctx, level: LevelDef): void {
   for (let x = LEFT; x < RIGHT; x += 34) {
     poly(c, [x, FLOOR_Y], [x, 552], [x + 10, 538], [x + 20, 552], [x + 20, FLOOR_Y]);
   }
-  hut(c, '#d8b48c', '#c39c74', '#a8524a');
 
   ground(c, '#4d8f4f');
   c.fillStyle = '#ffffff12';
@@ -182,7 +199,7 @@ function beach(c: Ctx, level: LevelDef): void {
   hills(c, '#ffffff99', 596, 6, 60, 0);
   hills(c, '#e2bd83', 604, 6, 60, 0);
   for (const x of [-700, -160, 40, 1420, 1990]) palm(c, x, x === 40 ? 0.95 : 1.15);
-  hut(c, '#7fb7b2', '#6aa29e', '#d9785a');
+  parasol(c, 1150);
 
   ground(c, '#e9c890');
   for (let i = 0; i < 420; i++) {
@@ -267,7 +284,7 @@ function roof(c: Ctx, level: LevelDef): void {
   c.fillRect(LEFT, 596, WIDE, FLOOR_Y - 596);
   c.fillStyle = '#86586a';
   c.fillRect(LEFT, 588, WIDE, 11);
-  hut(c, '#7b5564', '#6a4654', '#3d3354');
+  waterTower(c, 1160);
 
   ground(c, '#8e4f4b');
   for (let row = 0; row < 34; row++) {
@@ -320,7 +337,6 @@ function snow(c: Ctx, level: LevelDef): void {
     }
   }
   hills(c, '#dcebf4', 618, 8, 110, 0);
-  hut(c, '#8a5f4a', '#6f4a3a', '#5a4048', true);
 
   ground(c, '#e9f3f9');
   c.fillStyle = '#c7dcea';

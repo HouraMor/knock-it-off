@@ -1024,7 +1024,7 @@ export const LEVELS: LevelDef[] = [
   },
   {
     id: 'log-cabin',
-    name: 'The Log Cabin',
+    name: 'Hot Chocolate Stand',
     hint: 'Hot chocolate for ten, all in a row.',
     scene: 'snow',
     wall: ['#28305e', '#8c86b8'],
