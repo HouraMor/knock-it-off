@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { LEVELS } from '../src/levels';
+import { CHAPTERS, LEVELS, chapterOf } from '../src/levels';
 import { FLOOR_Y, ITEM_SPECS, WIDTH } from '../src/physics';
 
 it('has unique level ids', () => {
   expect(new Set(LEVELS.map((l) => l.id)).size).toBe(LEVELS.length);
+});
+
+it('puts every level in exactly one chapter, in order', () => {
+  expect(CHAPTERS.reduce((n, c) => n + c.size, 0)).toBe(LEVELS.length);
+  expect([0, 14, 15, 18, 19, LEVELS.length - 1].map(chapterOf)).toEqual([0, 0, 1, 1, 2, 5]);
+  const scenes = CHAPTERS.map((c) => new Set(LEVELS.slice(c.from, c.from + c.size).map((l) => l.scene ?? 'house')));
+  expect(scenes.map((s) => [...s])).toEqual([['house'], ['house'], ['garden'], ['beach'], ['roof'], ['snow']]);
 });
 
 describe.each(LEVELS)('$name', (level) => {

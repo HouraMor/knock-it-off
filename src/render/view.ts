@@ -5,7 +5,8 @@ import type { Skin } from '../skins';
 import { drawCat, type CatPose } from './cat';
 import type { Effects } from './effects';
 import { drawItem, drawTreat } from './items';
-import { drawDoor, drawPlatform, drawRoom } from './room';
+import { drawSnowfall } from './outdoors';
+import { drawDoor, drawPlatform, drawPosts, drawRoom } from './room';
 
 /** Side of a square that holds the cat in any pose. */
 const CAT_BOX = 160;
@@ -21,7 +22,7 @@ export class View {
   private facing = 1;
   private readonly sprite = document.createElement('canvas');
 
-  constructor(private readonly canvas: HTMLCanvasElement) {
+  constructor(private readonly canvas: HTMLCanvasElement, private readonly calm: boolean) {
     this.c = canvas.getContext('2d')!;
     this.resize();
     window.addEventListener('resize', () => this.resize());
@@ -45,7 +46,8 @@ export class View {
     const shake = effects.shake;
     this.place(c, (Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
     drawDoor(c, Math.max(0, 1 - round.timeLeft / 10), round.over);
-    for (const p of round.level.platforms) drawPlatform(c, p);
+    drawPosts(c, round.level);
+    for (const p of round.level.platforms) drawPlatform(c, p, round.level.scene);
 
     for (const item of round.room.items) {
       c.save();
@@ -64,6 +66,7 @@ export class View {
 
     if (pull) this.drawPath(round.room.cat.position, pull);
     this.drawCat(round, skin, pull, time);
+    if (round.level.scene === 'snow') drawSnowfall(c, this.calm ? 0 : time);
     effects.draw(c);
   }
 
@@ -106,11 +109,14 @@ export class View {
     const { c } = this;
     const path = predictPath(from, { x: pull.x * MAX_SPEED, y: pull.y * MAX_SPEED }, 42);
     c.fillStyle = '#fff4e2';
+    c.strokeStyle = '#33253a'; // keeps the dots visible against a bright sky
+    c.lineWidth = 1.5;
     for (let i = 3; i < path.length; i += 3) {
       c.globalAlpha = 1 - i / 50;
       c.beginPath();
       c.arc(path[i].x, path[i].y, 6 - i / 12, 0, Math.PI * 2);
       c.fill();
+      c.stroke();
     }
     c.globalAlpha = 1;
   }

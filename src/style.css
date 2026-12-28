@@ -84,7 +84,15 @@ body {
 .panel .stars { margin-top: 16px; gap: 8px; }
 .panel .stars svg { width: 54px; height: 54px; }
 .panel .total { font-size: 40px; color: var(--ink); font-variant-numeric: tabular-nums; }
-.levels { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 8px; }
+.chapters { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 18px; }
+.chapters button {
+  min-height: 44px; padding: 0 9px; border: 0; border-radius: 22px;
+  background: transparent; color: var(--ink); font: inherit; font-size: 16px; cursor: pointer;
+}
+.chapters button:hover { background: #f3dfc4; }
+.chapters button[aria-pressed='true'] { background: var(--ink); color: var(--panel); }
+.chapters small { font-size: 13px; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.levels { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
 .levels button {
   width: 100%; min-height: 52px; padding: 8px 16px; border: 0; border-radius: 14px;
   display: grid; grid-template-columns: 1.4em 1fr auto; gap: 8px; align-items: center; text-align: left;
@@ -97,11 +105,14 @@ body {
 .levels small { font-size: 13px; }
 @media (min-width: 640px) {
   .panel:has(.levels), .panel:has(.cats) { width: min(700px, 100%); }
-  .panel:has(.levels) { width: min(960px, 100%); }
-  .levels { grid-template-rows: repeat(8, auto); grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .panel:has(.many) { width: min(960px, 100%); }
+  .levels.many { grid-template-rows: repeat(8, auto); grid-auto-flow: column; grid-auto-columns: 1fr; }
+}
+@media (min-width: 900px) and (min-height: 461px) {
+  .levels { min-height: 292px; align-content: start; } /* the panel keeps its height between places */
 }
 @media (min-width: 900px) {
-  .levels { grid-template-rows: repeat(5, auto); }
+  .levels.many { grid-template-rows: repeat(5, auto); }
 }
 .cats { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
 .cats button {
@@ -125,10 +136,15 @@ body {
 .actions button:hover { filter: brightness(0.95); }
 button:focus-visible { outline: 3px solid #4f7cff; outline-offset: 2px; }
 @media (max-height: 460px) {
+  #overlay { padding: 8px; }
   .panel { padding: 12px 22px; }
   .panel h1 { font-size: 30px; }
   .panel p { margin-top: 4px; }
-  .levels { margin-top: 10px; gap: 5px; grid-template-rows: repeat(5, auto); }
+  .levels { margin-top: 6px; gap: 5px; }
+  .levels.many { grid-template-rows: repeat(5, auto); }
+  .chapters { margin-top: 4px; }
+  .chapters button { min-height: 36px; font-size: 14px; }
+  .panel:has(.levels) h1 + p { display: none; }
   .levels button { min-height: 40px; padding: 4px 10px; gap: 4px; font-size: 14px; }
   .panel .actions { margin-top: 12px; }
   .panel .stars svg { width: 36px; height: 36px; }

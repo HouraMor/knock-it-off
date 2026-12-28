@@ -1,6 +1,6 @@
 import { Sound } from './audio';
 import { Aim } from './input';
-import { LEVELS } from './levels';
+import { CHAPTERS, LEVELS, chapterOf } from './levels';
 import { MAX_SPEED } from './physics';
 import { drawCat } from './render/cat';
 import { Effects } from './render/effects';
@@ -61,7 +61,7 @@ export class Game {
     this.effects = new Effects(this.calm);
 
     const canvas = el<HTMLCanvasElement>('game');
-    this.view = new View(canvas);
+    this.view = new View(canvas, this.calm);
     this.aim = new Aim(
       canvas,
       this.view.toWorld,
@@ -78,6 +78,8 @@ export class Game {
       if (document.hidden) this.pause();
     });
     this.showMute();
+    while (this.progress.unlocked(LEVELS, this.index + 1) && this.index + 1 < LEVELS.length) this.index++;
+    this.round = new Round(LEVELS[this.index]);
     this.showMenu();
   }
 
@@ -184,7 +186,15 @@ export class Game {
     }
     el('hud').hidden = true;
     el('hint').hidden = true;
-    const rows = LEVELS.map((level, i) => {
+    const current = chapterOf(this.index);
+    const tabs = CHAPTERS.map(({ name, from, size }, i) => {
+      const won = totalStars(this.progress, LEVELS.slice(from, from + size));
+      return `<button type="button" data-chapter="${i}" aria-pressed="${i === current}">
+        ${name} <small>${won}/${size * 3}</small></button>`;
+    }).join('');
+    const { from, size } = CHAPTERS[current];
+    const rows = LEVELS.slice(from, from + size).map((level, k) => {
+      const i = from + k;
       const open = this.progress.unlocked(LEVELS, i);
       const best = this.progress.best(level.id);
       return `<li><button type="button" data-level="${i}" ${open ? '' : 'disabled'}>
@@ -195,8 +205,18 @@ export class Game {
     this.panel(`
       <h1>Knock It Off</h1>
       <p>You are a cat. The human has left the room.</p>
-      <ol class="levels">${rows}</ol>
+      <nav class="chapters" aria-label="Places">${tabs}</nav>
+      <ol class="levels${size > 5 ? ' many' : ''}">${rows}</ol>
       <div class="actions"><button type="button" data-do="cats">Choose your cat</button></div>`);
+  }
+
+  /** Turns the menu to another place, which also shows behind the panel. */
+  private showChapter(chapter: number): void {
+    this.index = CHAPTERS[chapter].from;
+    this.round = new Round(LEVELS[this.index]);
+    this.effects = new Effects(this.calm);
+    this.showMenu();
+    el('overlay').querySelector<HTMLButtonElement>(`[data-chapter="${chapter}"]`)?.focus({ preventScroll: true });
   }
 
   private showCats(): void {
@@ -275,6 +295,7 @@ export class Game {
     const button = (e.target as Element).closest('button');
     if (!button) return;
     if (button.dataset.level) this.start(Number(button.dataset.level));
+    else if (button.dataset.chapter) this.showChapter(Number(button.dataset.chapter));
     else if (button.dataset.skin) this.chooseCat(button.dataset.skin);
     else if (button.dataset.do === 'cats') this.showCats();
     else if (button.dataset.do === 'resume') this.resume();

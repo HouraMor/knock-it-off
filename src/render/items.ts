@@ -9,6 +9,10 @@ export const SHARD_COLORS: Record<ItemKind, string[]> = {
   book: ['#fff'],
   yarn: ['#fff'],
   bowl: ['#bfe9f5', '#7cc7e0', '#ffffff'],
+  gnome: ['#d9483f', '#4a78b8', '#fbf3e4', '#f0bd98'],
+  castle: ['#e2b46c', '#c9964f', '#f4d49a'],
+  lantern: ['#ffd36b', '#d9483f', '#fff0b8'],
+  snowman: ['#ffffff', '#dcebf5', '#c3d9e8'],
 };
 
 const BOOKS = ['#d9574f', '#3f8f86', '#e8b04a', '#6b6fc4', '#c77fa8'];
@@ -138,6 +142,128 @@ export function drawItem(c: Ctx, kind: ItemKind, id: number, time: number): void
       c.stroke();
       break;
     }
+    case 'gnome':
+      c.fillStyle = '#4a78b8'; // coat
+      box(c, -18, -2, 36, 34, 9);
+      c.fillStyle = '#3a2d3a';
+      box(c, -18, 27, 16, 8, 3);
+      box(c, 2, 27, 16, 8, 3);
+      c.fillStyle = '#33425f';
+      c.fillRect(-18, 15, 36, 5);
+      c.fillStyle = '#ffd36b';
+      c.fillRect(-4, 14, 8, 7);
+      c.fillStyle = '#f0bd98'; // face
+      box(c, -12, -16, 24, 16, 7);
+      c.fillStyle = '#ffffff'; // beard
+      c.beginPath();
+      c.moveTo(-14, -7);
+      c.quadraticCurveTo(-13, 11, 0, 14);
+      c.quadraticCurveTo(13, 11, 14, -7);
+      c.quadraticCurveTo(0, 1, -14, -7);
+      c.fill();
+      c.fillStyle = '#33253a';
+      c.fillRect(-7, -11, 3, 4);
+      c.fillRect(4, -11, 3, 4);
+      c.fillStyle = '#e08f78';
+      c.beginPath();
+      c.arc(0, -6, 3.6, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#d9483f'; // hat
+      c.beginPath();
+      c.moveTo(-17, -13);
+      c.quadraticCurveTo(-7, -22, -2, -36);
+      c.quadraticCurveTo(8, -24, 17, -13);
+      c.fill();
+      break;
+    case 'castle':
+      c.fillStyle = '#e2b46c';
+      c.fillRect(-30, -4, 60, 29);
+      c.fillRect(-32, -16, 18, 41);
+      c.fillRect(14, -16, 18, 41);
+      c.fillRect(-10, -14, 20, 20);
+      c.fillStyle = '#f4d49a'; // battlements
+      for (const x of [-32, -20, 14, 26]) c.fillRect(x, -22, 6, 8);
+      for (const x of [-10, -2, 6]) c.fillRect(x, -19, 4, 6);
+      c.fillStyle = '#a87538';
+      c.beginPath();
+      c.arc(0, 14, 7, Math.PI, 0);
+      c.lineTo(7, 25);
+      c.lineTo(-7, 25);
+      c.fill();
+      c.fillRect(-25, -6, 4, 9);
+      c.fillRect(21, -6, 4, 9);
+      c.fillStyle = '#c9964f';
+      c.fillRect(-32, 8, 18, 2);
+      c.fillRect(14, 8, 18, 2);
+      c.strokeStyle = '#7d4a35';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(0, -18);
+      c.lineTo(0, -36);
+      c.stroke();
+      c.fillStyle = '#e2574c';
+      c.beginPath();
+      c.moveTo(1, -36);
+      c.lineTo(15, -31);
+      c.lineTo(1, -26);
+      c.fill();
+      break;
+    case 'lantern':
+      c.fillStyle = `rgba(255, 211, 107, ${0.2 + Math.sin(time * 3 + id) * 0.05})`;
+      c.beginPath();
+      c.arc(0, 0, 32, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = '#7a2f35';
+      c.lineWidth = 2.5;
+      c.beginPath();
+      c.arc(0, -20, 7, Math.PI, 0);
+      c.stroke();
+      c.fillStyle = '#e8574a';
+      box(c, -15, -17, 30, 35, 11);
+      c.fillStyle = '#ffd36b';
+      box(c, -8, -15, 16, 31, 8);
+      c.fillStyle = '#fff3c4';
+      box(c, -3, -9, 6, 19, 3);
+      c.fillStyle = '#7a2f35';
+      box(c, -10, -21, 20, 6, 2);
+      box(c, -10, 17, 20, 7, 2);
+      break;
+    case 'snowman':
+      c.strokeStyle = '#7d5a45'; // twig arms
+      c.lineWidth = 2.5;
+      c.beginPath();
+      c.moveTo(-14, 0);
+      c.lineTo(-27, -10);
+      c.moveTo(14, 0);
+      c.lineTo(27, -10);
+      c.stroke();
+      c.fillStyle = '#dcebf5';
+      c.beginPath();
+      c.arc(0, 15, 21, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.arc(-2, 13, 18.5, 0, Math.PI * 2);
+      c.arc(0, -13, 14, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#d9483f'; // scarf
+      box(c, -13, -4, 26, 6, 3);
+      box(c, 5, -2, 6, 15, 2);
+      c.fillStyle = '#33253a';
+      box(c, -14, -26, 28, 4, 2);
+      c.fillRect(-9, -36, 18, 11);
+      for (const [x, y] of [[-5, -16], [5, -16], [0, 9], [0, 18]]) {
+        c.beginPath();
+        c.arc(x, y, 1.9, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.fillStyle = '#f08a3c';
+      c.beginPath();
+      c.moveTo(-1, -13);
+      c.lineTo(11, -10);
+      c.lineTo(-1, -8);
+      c.fill();
+      break;
   }
 }
 

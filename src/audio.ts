@@ -25,7 +25,10 @@ export class Sound {
   }
 
   break(kind: ItemKind): void {
-    if (kind === 'pot') {
+    if (kind === 'castle' || kind === 'snowman') {
+      this.hiss(0.28, 700, 0.8); // a soft crumble
+      this.tone('sine', 150, 70, 0.14, 0.3);
+    } else if (kind === 'pot' || kind === 'gnome') {
       this.hiss(0.25, 500, 0.7);
       this.tone('sine', 110, 50, 0.2, 0.6);
     } else {

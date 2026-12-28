@@ -39,6 +39,10 @@ export const ITEM_SPECS: Record<ItemKind, ItemSpec> = {
   book: { w: 16, h: 72, density: 0.0012, breakAt: Infinity, friction: 0.2, restitution: 0 },
   yarn: { w: 36, h: 36, density: 0.0006, breakAt: Infinity, friction: 0.3, restitution: 0.75 },
   bowl: { w: 60, h: 52, density: 0.0018, breakAt: 7, friction: 0.6, restitution: 0 },
+  gnome: { w: 40, h: 70, density: 0.002, breakAt: 8, friction: 0.3, restitution: 0 },
+  castle: { w: 64, h: 50, density: 0.0014, breakAt: 4.5, friction: 0.5, restitution: 0 },
+  lantern: { w: 30, h: 48, density: 0.001, breakAt: 6, friction: 0.2, restitution: 0.15 },
+  snowman: { w: 46, h: 72, density: 0.0015, breakAt: 5.5, friction: 0.3, restitution: 0 },
 };
 
 export interface Item {

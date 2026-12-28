@@ -89,3 +89,5 @@ Level editor, online leaderboard, music.
 - Five more levels: The Pantry, The Study, The Greenhouse, The Aquarium, Grandma's Cabinet
 - Fish biscuits (extra pounce) and bouncy cat beds, with five levels built around them: Snack Time, The Nap Room, The Attic, Laundry Day, Midnight Feast
 - Eight cats unlocked with stars, three of them long-haired (looks only)
+- Twenty more levels in five new places: Town, Garden, Beach, Rooftops and Snow, with outdoor backgrounds and a menu page for each place
+- Four new things to knock over: gnome (120 points, sturdy), sandcastle (80, crumbles easily), lantern (90) and snowman (110)
