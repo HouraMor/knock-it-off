@@ -1,10 +1,14 @@
 import type { LevelDef } from '../levels';
 import { FLOOR_Y, HEIGHT, MAX_SPEED, WIDTH, predictPath, type Vec } from '../physics';
 import type { Round } from '../round';
+import type { Skin } from '../skins';
 import { drawCat, type CatPose } from './cat';
 import type { Effects } from './effects';
 import { drawItem } from './items';
 import { drawDoor, drawPlatform, drawRoom } from './room';
+
+/** Side of a square that holds the cat in any pose. */
+const CAT_BOX = 160;
 
 /** Fits the 1280 x 720 room into the window and draws each frame. */
 export class View {
@@ -15,6 +19,7 @@ export class View {
   private left = 0;
   private top = 0;
   private facing = 1;
+  private readonly sprite = document.createElement('canvas');
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.c = canvas.getContext('2d')!;
@@ -31,7 +36,7 @@ export class View {
     };
   };
 
-  draw(round: Round, effects: Effects, pull: Vec | null, time: number): void {
+  draw(round: Round, effects: Effects, skin: Skin, pull: Vec | null, time: number): void {
     const { c } = this;
     this.paintBackdrop(round.level);
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -51,11 +56,11 @@ export class View {
     }
 
     if (pull) this.drawPath(round.room.cat.position, pull);
-    this.drawCat(round, pull, time);
+    this.drawCat(round, skin, pull, time);
     effects.draw(c);
   }
 
-  private drawCat(round: Round, pull: Vec | null, time: number): void {
+  private drawCat(round: Round, skin: Skin, pull: Vec | null, time: number): void {
     const { c } = this;
     const at = round.room.cat.position;
     const v = round.room.catVelocity;
@@ -72,8 +77,22 @@ export class View {
     } else if (round.over) pose = 'smug';
     c.save();
     c.translate(at.x, at.y);
-    drawCat(c, pose, time, this.facing, tilt);
+    if (skin.rim) this.drawWithRim(skin, skin.rim, pose, time, tilt);
+    else drawCat(c, skin, pose, time, this.facing, tilt);
     c.restore();
+  }
+
+  /** Drawn to a small canvas first, so the glow follows the outline of the whole cat. */
+  private drawWithRim(skin: Skin, rim: string, pose: CatPose, time: number, tilt: number): void {
+    const size = Math.ceil(CAT_BOX * this.scale);
+    this.sprite.width = this.sprite.height = size; // also clears it
+    const s = this.sprite.getContext('2d')!;
+    s.scale(size / CAT_BOX, size / CAT_BOX);
+    s.translate(CAT_BOX / 2, CAT_BOX / 2);
+    drawCat(s, skin, pose, time, this.facing, tilt);
+    this.c.shadowColor = rim;
+    this.c.shadowBlur = 5 * this.scale;
+    this.c.drawImage(this.sprite, -CAT_BOX / 2, -CAT_BOX / 2, CAT_BOX, CAT_BOX);
   }
 
   private drawPath(from: Vec, pull: Vec): void {

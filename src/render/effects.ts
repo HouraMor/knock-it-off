@@ -6,6 +6,9 @@ interface Shard {
   x: number; y: number; vx: number; vy: number;
   angle: number; spin: number; size: number; color: string; life: number;
 }
+interface Tuft {
+  x: number; y: number; vx: number; vy: number; angle: number; size: number; color: string; age: number;
+}
 interface Popup {
   x: number; y: number; text: string; color: string; size: number; age: number;
 }
@@ -15,6 +18,7 @@ export class Effects {
   shake = 0;
   private shards: Shard[] = [];
   private popups: Popup[] = [];
+  private tufts: Tuft[] = [];
 
   constructor(private readonly calm: boolean) {}
 
@@ -37,6 +41,23 @@ export class Effects {
     }
     this.shards = this.shards.slice(-240);
     if (!this.calm) this.shake = Math.min(12, this.shake + (kind === 'pot' ? 8 : 4));
+  }
+
+  /** Loose hair that drifts down behind a long-haired cat. */
+  shed(at: Vec, colors: string[]): void {
+    for (let i = 0; i < (this.calm ? 3 : 9); i++) {
+      this.tufts.push({
+        x: at.x + (Math.random() - 0.5) * 44,
+        y: at.y + (Math.random() - 0.5) * 34,
+        vx: (Math.random() - 0.5) * 2.4,
+        vy: -Math.random() * 1.6,
+        angle: Math.random() * Math.PI * 2,
+        size: 3 + Math.random() * 4,
+        color: colors[i % colors.length],
+        age: 0,
+      });
+    }
+    this.tufts = this.tufts.slice(-60);
   }
 
   award(at: Vec, points: number, multiplier: number): void {
@@ -68,6 +89,15 @@ export class Effects {
       }
     }
     this.shards = this.shards.filter((s) => s.life > 0);
+    for (const t of this.tufts) {
+      t.age += dt;
+      t.vx *= 0.97;
+      t.vy += (0.7 - t.vy) * 0.03;
+      t.x += t.vx + Math.sin(t.age * 3 + t.size) * 0.5;
+      t.y = Math.min(FLOOR_Y - 2, t.y + t.vy);
+      t.angle += 0.01;
+    }
+    this.tufts = this.tufts.filter((t) => t.age < 2.8);
     for (const p of this.popups) p.age += dt;
     this.popups = this.popups.filter((p) => p.age < 1.2);
   }
@@ -84,6 +114,23 @@ export class Effects {
       c.lineTo(s.size / 2, s.size / 3);
       c.lineTo(0, -s.size / 2);
       c.fill();
+      c.restore();
+    }
+    c.lineCap = 'round';
+    c.lineWidth = 2.6;
+    for (const t of this.tufts) {
+      c.save();
+      c.globalAlpha = 0.75 * Math.min(1, (2.8 - t.age) * 1.5);
+      c.translate(t.x, t.y);
+      c.rotate(t.angle);
+      c.strokeStyle = t.color;
+      c.beginPath();
+      for (const row of [-1, 0, 1]) {
+        // three short strands lying side by side
+        c.moveTo(-t.size, row * 1.8);
+        c.quadraticCurveTo(0, row * 1.8 - t.size * 0.7, t.size, row * 2.2);
+      }
+      c.stroke();
       c.restore();
     }
     c.textAlign = 'center';

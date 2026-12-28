@@ -20,7 +20,7 @@ it('keeps the best result across reloads', () => {
 
 it('unlocks the next level only after a star', () => {
   const p = new Progress(memory());
-  expect(LEVELS.map((_, i) => p.unlocked(LEVELS, i))).toEqual([true, false, false, false, false]);
+  expect(LEVELS.map((_, i) => p.unlocked(LEVELS, i))).toEqual(LEVELS.map((_, i) => i === 0));
   p.record(LEVELS[0].id, { score: 50, stars: 0 });
   expect(p.unlocked(LEVELS, 1)).toBe(false);
   p.record(LEVELS[0].id, { score: 200, stars: 1 });
@@ -29,7 +29,7 @@ it('unlocks the next level only after a star', () => {
 
 it('survives a damaged save or blocked storage', () => {
   for (const bad of ['{oops', 'null', '[]', '{"best":{"kitchen":{"score":"x"}}}', '{"best":3}']) {
-    expect(parseSave(bad)).toEqual({ best: {}, muted: false });
+    expect(parseSave(bad)).toEqual({ best: {}, muted: false, skin: 'ginger' });
   }
   const blocked = () => { throw new Error('blocked'); };
   const p = new Progress({ getItem: blocked, setItem: blocked });

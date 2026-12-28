@@ -4,6 +4,8 @@ A browser game about a cat, some shelves, and everything on them.
 
 Drag back and let go to pounce. Knock things off before the human comes back. Breaking things quickly one after another multiplies your points, up to x5. Leave the fishbowls alone.
 
+There are ten levels. Stars also unlock new cats, eight in all, from a tuxedo to a very fluffy Maine Coon. Cats only change how you look, not how you play.
+
 | Control | Action |
 |---|---|
 | Drag and release (mouse or touch) | Pounce the opposite way, like a slingshot |
@@ -14,7 +16,7 @@ Drag back and let go to pounce. Knock things off before the human comes back. Br
 
 ## Run it
 
-Needs Node 18 or newer.
+Needs Node 22.12 or newer.
 
 ```sh
 npm install
@@ -30,5 +32,9 @@ Levels are plain data in `src/levels.ts`. After a change, simulate play to see w
 ```sh
 npm run solve -- 3    # level number; takes up to a minute
 ```
+
+## Add a cat
+
+Cats are plain data in `src/skins.ts`: colours, a coat pattern, `longHair`, and how many stars they cost.
 
 Built with TypeScript, Vite, HTML canvas and [Matter.js](https://brm.io/matter-js/). All art and sound is made in code. The original plan is in [PLAN.md](PLAN.md).

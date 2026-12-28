@@ -9,16 +9,18 @@ export interface Best {
 interface Save {
   best: Record<string, Best>;
   muted: boolean;
+  skin: string;
 }
 
 const count = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
 /** Reads a save, dropping anything that is not in the expected shape. */
 export function parseSave(text: string | null): Save {
-  const save: Save = { best: {}, muted: false };
+  const save: Save = { best: {}, muted: false, skin: 'ginger' };
   try {
     const raw = JSON.parse(text ?? '{}');
     save.muted = raw?.muted === true;
+    if (typeof raw?.skin === 'string') save.skin = raw.skin;
     for (const [id, b] of Object.entries<any>(raw?.best ?? {})) {
       if (count(b?.score) && count(b?.stars)) {
         save.best[id] = { score: b.score, stars: Math.min(3, Math.max(0, Math.floor(b.stars))) };
@@ -67,6 +69,14 @@ export class Progress {
   }
   set muted(value: boolean) {
     this.save.muted = value;
+    this.write();
+  }
+
+  get skin(): string {
+    return this.save.skin;
+  }
+  set skin(id: string) {
+    this.save.skin = id;
     this.write();
   }
 

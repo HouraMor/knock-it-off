@@ -2,12 +2,14 @@ import { Sound } from './audio';
 import { Aim } from './input';
 import { LEVELS } from './levels';
 import { MAX_SPEED } from './physics';
+import { drawCat } from './render/cat';
 import { Effects } from './render/effects';
 import { View } from './render/view';
 import { Round, type EndReason, type RoundEvent } from './round';
+import { SKINS, newlyUnlocked, skinFor, totalStars, type Skin } from './skins';
 import { Progress } from './storage';
 
-type Screen = 'menu' | 'playing' | 'paused' | 'results';
+type Screen = 'menu' | 'cats' | 'playing' | 'paused' | 'results';
 
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -44,6 +46,7 @@ export class Game {
   private time = 0;
   private resultsIn = 0;
   private hudKey = '';
+  private skin: Skin;
 
   constructor() {
     let store: Storage | null = null;
@@ -53,6 +56,7 @@ export class Game {
       // Storage blocked: play without saving.
     }
     this.progress = new Progress(store);
+    this.skin = skinFor(this.progress.skin, this.stars);
     this.sound.muted = this.progress.muted;
     this.effects = new Effects(this.calm);
 
@@ -77,6 +81,10 @@ export class Game {
     this.showMenu();
   }
 
+  private get stars(): number {
+    return totalStars(this.progress, LEVELS);
+  }
+
   /** One fixed step of 1/60 s. */
   step(): void {
     if (this.screen === 'paused') return;
@@ -88,8 +96,9 @@ export class Game {
   }
 
   draw(): void {
-    this.view.draw(this.round, this.effects, this.round.ready ? this.aim.pull : null, this.time);
-    if (this.screen !== 'menu') this.updateHud();
+    this.view.draw(this.round, this.effects, this.skin, this.round.ready ? this.aim.pull : null, this.time);
+    if (this.screen === 'cats') this.drawCats();
+    else if (this.screen !== 'menu') this.updateHud();
   }
 
   private react(event: RoundEvent): void {
@@ -108,6 +117,9 @@ export class Game {
       case 'pounce':
         el('hint').hidden = true;
         this.sound.pounce();
+        if (this.skin.longHair) {
+          this.effects.shed(this.round.room.cat.position, [this.skin.fur, this.skin.tail, this.skin.chest]);
+        }
         break;
       case 'footstep':
         this.sound.footstep(event.urgency);
@@ -176,14 +188,55 @@ export class Game {
     this.panel(`
       <h1>Knock It Off</h1>
       <p>You are a cat. The human has left the room.</p>
-      <ol class="levels">${rows}</ol>`);
+      <ol class="levels">${rows}</ol>
+      <div class="actions"><button type="button" data-do="cats">Choose your cat</button></div>`);
+  }
+
+  private showCats(): void {
+    this.screen = 'cats';
+    el('hud').hidden = true;
+    el('hint').hidden = true;
+    const stars = this.stars;
+    const cards = SKINS.map((skin) => {
+      const open = skin.stars <= stars;
+      const chosen = skin === this.skin;
+      return `<li><button type="button" data-skin="${skin.id}" aria-pressed="${chosen}" ${open ? '' : 'disabled'}>
+        <canvas width="200" height="180" data-cat="${skin.id}" aria-hidden="true"></canvas>
+        <span>${skin.name}</span>
+        <small>${chosen ? 'Playing now' : open ? 'Choose' : `${skin.stars - stars} more star${skin.stars - stars === 1 ? '' : 's'}`}</small>
+      </button></li>`;
+    }).join('');
+    this.panel(`
+      <h2>Choose your cat</h2>
+      <p>You have ${stars} of ${LEVELS.length * 3} stars.</p>
+      <ul class="cats">${cards}</ul>
+      <div class="actions"><button type="button" class="main" data-do="menu">Levels</button></div>`);
+  }
+
+  private drawCats(): void {
+    el('overlay').querySelectorAll<HTMLCanvasElement>('[data-cat]').forEach((canvas, i) => {
+      const c = canvas.getContext('2d')!;
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.clearRect(0, 0, canvas.width, canvas.height);
+      c.setTransform(2, 0, 0, 2, 106, 114);
+      drawCat(c, SKINS[i], 'idle', this.time + i * 1.3, 1, 0);
+    });
+  }
+
+  private chooseCat(id: string): void {
+    this.progress.skin = id;
+    this.skin = skinFor(id, this.stars);
+    this.showCats();
+    el('overlay').querySelector<HTMLButtonElement>(`[data-skin="${id}"]`)?.focus({ preventScroll: true });
   }
 
   private showResults(): void {
     this.screen = 'results';
     const { score, stars, level } = this.round;
+    const starsBefore = this.stars;
     const isBest = this.progress.record(level.id, { score, stars });
     const best = this.progress.best(level.id);
+    const fresh = newlyUnlocked(starsBefore, this.stars);
     const hasNext = this.index + 1 < LEVELS.length;
     const canNext = hasNext && this.progress.unlocked(LEVELS, this.index + 1);
     const target = level.stars[stars];
@@ -191,15 +244,17 @@ export class Game {
       ? `${target - score} more points for ${stars === 0 ? 'a star' : `star ${stars + 1}`}.`
       : hasNext
         ? 'Three stars. Good cat.'
-        : 'That was the good china. Good cat.';
+        : 'Three stars on the last level. Good cat.';
     this.panel(`
       <h2>${REASONS[this.lastReason]}</h2>
       ${starRow(stars)}
       <p class="total">${score}</p>
       <p>${isBest ? 'New best score.' : best ? `Best score: ${best.score}.` : ''} ${note}</p>
+      ${fresh.length ? `<p class="fresh">New cat${fresh.length > 1 ? 's' : ''}: ${fresh.map((s) => s.name).join(', ')}</p>` : ''}
       <div class="actions">
         ${canNext ? '<button type="button" class="main" data-do="next">Next level</button>' : ''}
         <button type="button" class="${canNext ? '' : 'main'}" data-do="retry">Try again</button>
+        ${fresh.length ? '<button type="button" data-do="cats">Choose your cat</button>' : ''}
         <button type="button" data-do="menu">Levels</button>
       </div>`);
   }
@@ -213,6 +268,8 @@ export class Game {
     const button = (e.target as Element).closest('button');
     if (!button) return;
     if (button.dataset.level) this.start(Number(button.dataset.level));
+    else if (button.dataset.skin) this.chooseCat(button.dataset.skin);
+    else if (button.dataset.do === 'cats') this.showCats();
     else if (button.dataset.do === 'resume') this.resume();
     else if (button.dataset.do === 'retry') this.start(this.index);
     else if (button.dataset.do === 'next') this.start(this.index + 1);
@@ -224,9 +281,10 @@ export class Game {
     if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Escape') {
       if (this.screen === 'paused') this.resume();
+      else if (this.screen === 'cats') this.showMenu();
       else this.pause();
     } else if (e.key.toLowerCase() === 'm') this.toggleMute();
-    else if (e.key.toLowerCase() === 'r' && this.screen !== 'menu') this.start(this.index);
+    else if (e.key.toLowerCase() === 'r' && this.screen !== 'menu' && this.screen !== 'cats') this.start(this.index);
   }
 
   private toggleMute(): void {

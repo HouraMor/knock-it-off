@@ -82,4 +82,9 @@ src/
 
 ## Not in version 1
 
-Level editor, online leaderboard, cat skins, music.
+Level editor, online leaderboard, music.
+
+## Added after version 1
+
+- Five more levels: The Pantry, The Study, The Greenhouse, The Aquarium, Grandma's Cabinet
+- Eight cats unlocked with stars, three of them long-haired (looks only)
