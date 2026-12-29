@@ -93,3 +93,5 @@ Level editor, online leaderboard, music.
 - Four new things to knock over: gnome (120 points, sturdy), sandcastle (80, crumbles easily), lantern (90) and snowman (110)
 - Six more cats for the later stars (34 to 95), four of them dressed for the garden, the beach, the snow and good luck
 - Outdoors there is no door: the human walks in from the side during the last 10 seconds
+- Challenges, with 25 levels built around them (60 in all): moving shelves, wind, sleeping dogs, a robot vacuum, power cuts and weak gravity, plus piggy banks (three hits) and catnip (double points)
+- Five more cats (109 to 165 stars), one for each challenge place

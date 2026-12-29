@@ -3,6 +3,7 @@ import { FLOOR_Y, HEIGHT, MAX_SPEED, WIDTH, predictPath, type Vec } from '../phy
 import type { Round } from '../round';
 import type { Skin } from '../skins';
 import { drawCat, type CatPose } from './cat';
+import { Darkness, drawCatnip, drawDog, drawFrenzy, drawWind } from './challenges';
 import type { Effects } from './effects';
 import { drawHuman, type Outdoors } from './human';
 import { drawItem, drawTreat } from './items';
@@ -24,6 +25,7 @@ export class View {
   private top = 0;
   private facing = 1;
   private humanX = Infinity;
+  private readonly darkness = new Darkness();
   private readonly sprite = document.createElement('canvas');
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly calm: boolean) {
@@ -53,14 +55,18 @@ export class View {
     const near = Math.max(0, 1 - round.timeLeft / 10);
     if (scene === 'house') drawDoor(c, near, round.over);
     drawPosts(c, round.level);
-    for (const p of round.level.platforms) drawPlatform(c, p, scene);
+    if (round.level.wind) drawWind(c, round.level.wind, this.calm ? 0.4 : time);
+    for (const p of round.room.platforms) drawPlatform(c, p, scene, time);
+    for (const x of round.level.dogs ?? []) {
+      drawDog(c, x, time, round.awake?.x === x, scene === 'moon');
+    }
     if (scene !== 'house') this.drawHuman(scene, near, round.over, time);
 
     for (const item of round.room.items) {
       c.save();
       c.translate(item.body.position.x, item.body.position.y);
       c.rotate(item.body.angle);
-      drawItem(c, item.kind, item.body.id, time);
+      drawItem(c, item.kind, item.body.id, time, item.hits);
       c.restore();
     }
 
@@ -71,7 +77,16 @@ export class View {
       c.restore();
     }
 
-    if (pull) this.drawPath(round.room.cat.position, pull);
+    for (const at of round.catnip) {
+      c.save();
+      c.translate(at.x, at.y);
+      drawCatnip(c, time + at.x);
+      c.restore();
+    }
+    if (round.level.dark) this.darkness.draw(c, round);
+
+    if (pull) this.drawPath(round.room.cat.position, pull, round.level);
+    if (round.frenzy > 0) drawFrenzy(c, round.room.cat.position, round.frenzy, time);
     this.drawCat(round, skin, pull, time);
     if (scene === 'snow') drawSnowfall(c, this.calm ? 0 : time);
     effects.draw(c);
@@ -126,9 +141,9 @@ export class View {
     this.c.drawImage(this.sprite, -CAT_BOX / 2, -CAT_BOX / 2, CAT_BOX, CAT_BOX);
   }
 
-  private drawPath(from: Vec, pull: Vec): void {
+  private drawPath(from: Vec, pull: Vec, level: LevelDef): void {
     const { c } = this;
-    const path = predictPath(from, { x: pull.x * MAX_SPEED, y: pull.y * MAX_SPEED }, 42);
+    const path = predictPath(from, { x: pull.x * MAX_SPEED, y: pull.y * MAX_SPEED }, 42, level);
     c.fillStyle = '#fff4e2';
     c.strokeStyle = '#33253a'; // keeps the dots visible against a bright sky
     c.lineWidth = 1.5;

@@ -13,12 +13,13 @@ export const SHARD_COLORS: Record<ItemKind, string[]> = {
   castle: ['#e2b46c', '#c9964f', '#f4d49a'],
   lantern: ['#ffd36b', '#d9483f', '#fff0b8'],
   snowman: ['#ffffff', '#dcebf5', '#c3d9e8'],
+  piggy: ['#f29bb0', '#d97a92', '#ffd36b', '#ffe9a8'],
 };
 
 const BOOKS = ['#d9574f', '#3f8f86', '#e8b04a', '#6b6fc4', '#c77fa8'];
 
 /** Draws an item centred on 0,0, matching the sizes in ITEM_SPECS. */
-export function drawItem(c: Ctx, kind: ItemKind, id: number, time: number): void {
+export function drawItem(c: Ctx, kind: ItemKind, id: number, time: number, hits = 0): void {
   switch (kind) {
     case 'mug':
       c.strokeStyle = '#e8d9c0';
@@ -263,6 +264,41 @@ export function drawItem(c: Ctx, kind: ItemKind, id: number, time: number): void
       c.lineTo(11, -10);
       c.lineTo(-1, -8);
       c.fill();
+      break;
+    case 'piggy':
+      c.fillStyle = '#d97a92';
+      for (const x of [-16, 10]) box(c, x, 12, 9, 10, 3);
+      c.strokeStyle = '#d97a92';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.arc(-26, -2, 5, 0.5, 5);
+      c.stroke();
+      c.fillStyle = '#f29bb0';
+      c.beginPath();
+      c.ellipse(0, 0, 25, 19, 0, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#d97a92';
+      c.beginPath();
+      c.moveTo(6, -16);
+      c.lineTo(17, -23);
+      c.lineTo(18, -10);
+      c.fill();
+      box(c, 19, -5, 9, 13, 4);
+      c.fillStyle = '#7d3a4e';
+      c.fillRect(-9, -18, 14, 3.5); // coin slot
+      for (const [x, y, r] of [[13, -5, 2.4], [24, -1, 1.3], [24, 4, 1.3]]) {
+        c.beginPath();
+        c.arc(x, y, r, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.strokeStyle = '#7d3a4e';
+      c.lineWidth = 2;
+      c.lineJoin = 'round';
+      for (const crack of [[-6, -14, -1, -7, -8, -1, -2, 6], [-20, 2, -13, 5, -14, 11, -7, 14]].slice(0, hits)) {
+        c.beginPath();
+        for (let i = 0; i < crack.length; i += 2) c.lineTo(crack[i], crack[i + 1]);
+        c.stroke();
+      }
       break;
   }
 }

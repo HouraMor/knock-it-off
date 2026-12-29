@@ -1,5 +1,6 @@
 import type { LevelDef, PlatformDef, Scene } from '../levels';
 import { FLOOR_Y, HEIGHT, PLATFORM_H } from '../physics';
+import { drawVacuum } from './challenges';
 import { box } from './items';
 import { SCENERY } from './outdoors';
 
@@ -37,6 +38,18 @@ const LOOKS: Record<Scene, Look> = {
   snow: {
     wood: '#8f5f45', light: '#f4fafd', dark: '#5f3f33', counter: '#7a4f3d', panel: '#8f6049', trim: '#5f3f33',
     bed: ['#a83a4a', '#c95a68', '#fdeeee', '#e8bfc4'],
+  },
+  harbour: {
+    wood: '#8c93a3', light: '#c2c9d6', dark: '#4c5468', counter: '#b5523f', panel: '#c9654f', trim: '#7d3428',
+    bed: ['#2f5f8a', '#4a80ad', '#fff4dc', '#d8c8a0'],
+  },
+  hill: {
+    wood: '#a8703f', light: '#d9a56a', dark: '#6f4b30', counter: '#8a8f86', panel: '#a0a59b', trim: '#6b7068',
+    bed: ['#8a6a2f', '#b08a42', '#fff3d0', '#e0c890'],
+  },
+  moon: {
+    wood: '#aeb6d6', light: '#e6ebff', dark: '#5d6590', counter: '#5a628c', panel: '#6f78a5', trim: '#7fe0d0',
+    bed: ['#5b46a0', '#7d66c4', '#e9e2ff', '#bcaef0'],
   },
 };
 
@@ -174,12 +187,39 @@ export function drawPosts(c: Ctx, level: LevelDef): void {
   c.fillStyle = LOOKS[scene].dark;
   c.globalAlpha = 0.6;
   for (const p of level.platforms) {
-    if (p.style !== 'shelf') continue;
+    if (p.style !== 'shelf' || p.move) continue;
     for (const x of [p.x + 18, p.x + p.w - 28]) {
       c.fillRect(x, p.y + PLATFORM_H, 10, FLOOR_Y - p.y - PLATFORM_H);
     }
   }
   c.globalAlpha = 1;
+}
+
+/** Moving shelves hang from above. On the moon small jets hold them up instead. */
+function drawRopes(c: Ctx, p: PlatformDef, jets: boolean): void {
+  for (const x of [p.x + 22, p.x + p.w - 22]) {
+    if (jets) {
+      c.fillStyle = '#5d6590';
+      box(c, x - 9, p.y + PLATFORM_H - 2, 18, 12, 3);
+      c.fillStyle = '#7fe0d08c';
+      c.beginPath();
+      c.moveTo(x - 6, p.y + PLATFORM_H + 10);
+      c.lineTo(x + 6, p.y + PLATFORM_H + 10);
+      c.lineTo(x, p.y + PLATFORM_H + 30);
+      c.fill();
+    } else {
+      c.strokeStyle = '#33253a99';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(x, p.y);
+      c.lineTo(x, -3000);
+      c.stroke();
+      c.fillStyle = '#e8b04a';
+      c.beginPath();
+      c.arc(x, p.y - 1, 6, 0, Math.PI * 2);
+      c.fill();
+    }
+  }
 }
 
 function drawChimney(c: Ctx, p: PlatformDef, look: Look): void {
@@ -197,8 +237,10 @@ function drawChimney(c: Ctx, p: PlatformDef, look: Look): void {
   }
 }
 
-export function drawPlatform(c: Ctx, p: PlatformDef, scene: Scene = 'house'): void {
+export function drawPlatform(c: Ctx, p: PlatformDef, scene: Scene, time: number): void {
   const look = LOOKS[scene];
+  if (p.style === 'vacuum') return drawVacuum(c, p, time);
+  if (p.move) drawRopes(c, p, scene === 'moon');
   if (p.style === 'bed') return drawBed(c, p, look.bed);
   const under = p.y + PLATFORM_H;
   if (p.style === 'counter' && scene === 'roof') drawChimney(c, p, look);

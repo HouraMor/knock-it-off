@@ -92,6 +92,11 @@ body {
 .chapters button:hover { background: #f3dfc4; }
 .chapters button[aria-pressed='true'] { background: var(--ink); color: var(--panel); }
 .chapters small { font-size: 13px; opacity: 0.75; font-variant-numeric: tabular-nums; }
+@media (max-width: 500px) {
+  .chapters { gap: 2px; }
+  .chapters button { padding: 0 7px; font-size: 14px; }
+  .chapters small { font-size: 11px; }
+}
 .levels { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
 .levels button {
   width: 100%; min-height: 52px; padding: 8px 16px; border: 0; border-radius: 14px;
@@ -105,13 +110,14 @@ body {
 .levels small { font-size: 13px; }
 @media (min-width: 640px) {
   .panel:has(.levels), .panel:has(.cats) { width: min(700px, 100%); }
-  .panel:has(.many) { width: min(960px, 100%); }
   .levels.many { grid-template-rows: repeat(8, auto); grid-auto-flow: column; grid-auto-columns: 1fr; }
 }
 @media (min-width: 900px) and (min-height: 461px) {
   .levels { min-height: 292px; align-content: start; } /* the panel keeps its height between places */
 }
 @media (min-width: 900px) {
+  .panel:has(.levels) { width: min(960px, 100%); }
+  .levels:not(.many) { max-width: 560px; margin-inline: auto; }
   .levels.many { grid-template-rows: repeat(5, auto); }
   .panel:has(.cats) { width: min(1080px, 100%); }
 }

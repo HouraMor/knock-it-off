@@ -2,7 +2,7 @@ import type { ItemKind, LevelDef } from './levels';
 import { CAT_R, MAX_SPEED, Room, type Item, type Vec } from './physics';
 import { POINTS, ScoreKeeper, starsFor } from './scoring';
 
-export type EndReason = 'time' | 'pounces' | 'cleared';
+export type EndReason = 'time' | 'pounces' | 'cleared' | 'dog';
 
 export type RoundEvent =
   | { type: 'break'; kind: ItemKind; at: Vec; velocity: Vec }
@@ -11,12 +11,17 @@ export type RoundEvent =
   | { type: 'pounce' }
   | { type: 'bounce'; at: Vec }
   | { type: 'treat'; at: Vec }
+  | { type: 'catnip'; at: Vec }
+  | { type: 'crack'; at: Vec }
+  | { type: 'wake'; at: Vec }
   | { type: 'footstep'; urgency: number }
   | { type: 'end'; reason: EndReason; score: number; stars: number };
 
 const DT = 1 / 60;
 const WARNING_SECONDS = 10;
 const TREAT_R = 20;
+/** Seconds of double points from one catnip. */
+export const FRENZY_SECONDS = 6;
 
 /** One attempt at a level: rules only, so it runs the same in tests and in the browser. */
 export class Round {
@@ -28,6 +33,11 @@ export class Round {
   started = false;
   /** Biscuits not eaten yet. */
   treats: Vec[];
+  catnip: Vec[];
+  /** Where the dog that woke up is. */
+  awake: Vec | null = null;
+  /** Seconds of double points left. */
+  frenzy = 0;
   private clock = 0;
   private sincePounce = Infinity;
   private restFrames = 0;
@@ -37,6 +47,7 @@ export class Round {
     this.pouncesLeft = level.pounces;
     this.timeLeft = level.seconds;
     this.treats = [...(level.treats ?? [])];
+    this.catnip = [...(level.catnip ?? [])];
     this.room = new Room(level, {
       onBreak: (item) => {
         this.events.push({
@@ -49,6 +60,13 @@ export class Round {
       },
       onFloor: (item) => {
         if (POINTS[item.kind] > 0) this.award(item);
+      },
+      onCrack: (item) => this.events.push({ type: 'crack', at: { ...item.body.position } }),
+      onWake: (at) => {
+        if (this.over || !this.started) return;
+        this.awake = at;
+        this.events.push({ type: 'wake', at });
+        this.end('dog');
       },
       onBounce: (at) => this.events.push({ type: 'bounce', at }),
       onBump: (speed, at, cat) => this.events.push({ type: 'bump', speed, at, cat }),
@@ -85,6 +103,7 @@ export class Round {
   step(): void {
     this.clock += DT;
     this.sincePounce += DT;
+    this.frenzy = Math.max(0, this.frenzy - DT);
     this.room.step();
     const v = this.room.catVelocity;
     this.restFrames = Math.hypot(v.x, v.y) < 0.6 ? this.restFrames + 1 : 0;
@@ -118,8 +137,15 @@ export class Round {
 
   private eatTreats(): void {
     const cat = this.room.cat.position;
+    const away = (at: Vec) => Math.hypot(at.x - cat.x, at.y - cat.y) > CAT_R + TREAT_R;
+    this.catnip = this.catnip.filter((at) => {
+      if (away(at)) return true;
+      this.frenzy = FRENZY_SECONDS;
+      this.events.push({ type: 'catnip', at });
+      return false;
+    });
     this.treats = this.treats.filter((at) => {
-      if (Math.hypot(at.x - cat.x, at.y - cat.y) > CAT_R + TREAT_R) return true;
+      if (away(at)) return true;
       this.pouncesLeft++;
       this.events.push({ type: 'treat', at });
       return false;
@@ -129,7 +155,8 @@ export class Round {
   private award(item: Item): void {
     if (item.scored || this.over) return;
     item.scored = true;
-    const award = this.keeper.hit(POINTS[item.kind], this.clock);
+    const base = POINTS[item.kind];
+    const award = this.keeper.hit(base > 0 && this.frenzy > 0 ? base * 2 : base, this.clock);
     this.events.push({ type: 'award', kind: item.kind, at: { ...item.body.position }, ...award });
   }
 

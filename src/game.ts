@@ -31,6 +31,7 @@ const REASONS: Record<EndReason, string> = {
   time: 'The human is back.',
   pounces: 'Out of pounces.',
   cleared: 'There is nothing left to knock off.',
+  dog: 'You woke the dog.',
 };
 
 export class Game {
@@ -129,6 +130,16 @@ export class Game {
       case 'treat':
         this.effects.treat(event.at);
         this.sound.treat();
+        break;
+      case 'catnip':
+        this.effects.treat(event.at, 'Double points!', '#b6f29a');
+        this.sound.catnip();
+        break;
+      case 'crack':
+        this.sound.crack();
+        break;
+      case 'wake':
+        this.sound.bark();
         break;
       case 'footstep':
         this.sound.footstep(event.urgency);

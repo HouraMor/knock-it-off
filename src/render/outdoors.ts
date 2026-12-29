@@ -345,7 +345,191 @@ function snow(c: Ctx, level: LevelDef): void {
   }
 }
 
-export const SCENERY = { garden, beach, roof, snow };
+function harbour(c: Ctx, level: LevelDef): void {
+  const horizon = 500;
+  sky(c, level, horizon);
+  clouds(c, '#ffffff4d');
+  const sea = c.createLinearGradient(0, horizon, 0, FLOOR_Y);
+  sea.addColorStop(0, '#3f7690');
+  sea.addColorStop(1, '#2b5670');
+  c.fillStyle = sea;
+  c.fillRect(LEFT, horizon, WIDE, FLOOR_Y - horizon);
+
+  const roll = dice(61);
+  const paint = ['#b86a5a', '#5f8f9a', '#c9a05c', '#6d7ea8', '#7f9f78'];
+  for (const x of [-1300, -350, 420, 1500, 2500]) {
+    c.fillStyle = '#46587a'; // cargo ship
+    poly(c, [x - 230, 470], [x + 250, 470], [x + 215, 524], [x - 200, 524]);
+    c.fillStyle = '#b85b4f';
+    poly(c, [x - 208, 512], [x + 223, 512], [x + 215, 524], [x - 200, 524]);
+    for (let k = 0; k < 9; k++) {
+      const high = 1 + Math.floor(roll() * 3);
+      for (let n = 0; n < high; n++) {
+        c.fillStyle = paint[Math.floor(roll() * paint.length)];
+        c.fillRect(x - 200 + k * 38, 452 - n * 19, 36, 18);
+      }
+    }
+    c.fillStyle = '#e4e6e4';
+    c.fillRect(x + 158, 410, 54, 60);
+    c.fillStyle = '#46587a';
+    for (let k = 0; k < 3; k++) c.fillRect(x + 165 + k * 15, 420, 9, 9);
+  }
+  c.fillStyle = '#ffffff30';
+  for (let i = 0; i < 140; i++) box(c, LEFT + roll() * WIDE, horizon + 30 + roll() * 90, 24 + roll() * 50, 3, 1.5);
+
+  for (const x of [-900, 40, 1190, 2100]) {
+    c.strokeStyle = '#5a6a8a80'; // cranes
+    c.lineWidth = 11;
+    c.beginPath();
+    c.moveTo(x - 50, 620);
+    c.lineTo(x - 24, 190);
+    c.moveTo(x + 50, 620);
+    c.lineTo(x + 24, 190);
+    c.moveTo(x - 38, 420);
+    c.lineTo(x + 38, 420);
+    c.moveTo(x - 190, 190);
+    c.lineTo(x + 130, 190);
+    c.stroke();
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(x - 185, 188);
+    c.lineTo(x, 110);
+    c.lineTo(x + 125, 188);
+    c.stroke();
+  }
+
+  ground(c, '#8a8f98');
+  c.fillStyle = '#737985';
+  c.fillRect(LEFT, FLOOR_Y, WIDE, 8);
+  c.fillStyle = '#e3b53f';
+  for (let x = LEFT; x < RIGHT; x += 60) poly(c, [x, 654], [x + 32, 654], [x + 22, 666], [x - 10, 666]);
+  c.fillStyle = '#ffffff12';
+  for (let y = 700; y < 1500; y += 60) c.fillRect(LEFT, y, WIDE, 3);
+}
+
+function hill(c: Ctx, level: LevelDef): void {
+  sky(c, level, 560);
+  clouds(c, '#ffffff66');
+  hills(c, '#a9b98a', 450, 50, 260, 1.2);
+  for (const [x, y, s] of [[-700, 430, 1], [250, 410, 0.8], [980, 425, 1.05], [1650, 420, 0.9], [2400, 420, 1]]) {
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+    c.fillStyle = '#efe4cc'; // windmill
+    poly(c, [-30, 120], [-19, -60], [19, -60], [30, 120]);
+    c.fillStyle = '#a5594a';
+    poly(c, [-25, -58], [0, -92], [25, -58]);
+    c.fillStyle = '#7a5b48';
+    box(c, -8, 40, 16, 24, 6);
+    c.translate(0, -58);
+    c.rotate(0.4);
+    for (let i = 0; i < 4; i++) {
+      c.rotate(Math.PI / 2);
+      c.fillStyle = '#7a5b48';
+      c.fillRect(-2.5, 0, 5, 96);
+      c.fillStyle = '#fbf3dfcc';
+      c.fillRect(3, 24, 17, 70);
+    }
+    c.restore();
+  }
+  hills(c, '#c2b066', 530, 30, 190, 2.4);
+  hills(c, '#b39a4e', 590, 16, 130, 0.4);
+  const roll = dice(83);
+  for (let i = 0; i < 9; i++) {
+    const x = LEFT + (i + roll()) * (WIDE / 9); // kites
+    const y = 90 + roll() * 200;
+    c.strokeStyle = '#ffffff80';
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.moveTo(x, y + 26);
+    c.quadraticCurveTo(x - 50, y + 150, x - 120, 560);
+    c.stroke();
+    c.fillStyle = ['#e2604f', '#4591a0', '#8c6bb5'][i % 3];
+    poly(c, [x, y - 28], [x + 19, y - 4], [x, y + 28], [x - 19, y - 4]);
+    c.fillStyle = '#ffffff50';
+    poly(c, [x, y - 28], [x + 19, y - 4], [x, y - 4]);
+  }
+  ground(c, '#9a8a45');
+  c.fillStyle = '#c9b65f';
+  for (let x = LEFT; x < RIGHT; x += 11) {
+    const h = 6 + roll() * 12;
+    poly(c, [x, FLOOR_Y + 5], [x + 7 + h * 0.4, FLOOR_Y - h], [x + 7, FLOOR_Y + 5]); // grass bent by the wind
+  }
+  for (let i = 0; i < 260; i++) {
+    c.fillStyle = i % 4 ? '#b5a354' : '#e58f5a';
+    disc(c, LEFT + roll() * WIDE, FLOOR_Y + 16 + roll() * 420, i % 4 ? 2 : 3.5);
+  }
+}
+
+function moon(c: Ctx, level: LevelDef): void {
+  sky(c, level, 600);
+  stars(c);
+  const roll = dice(19);
+  c.fillStyle = '#ffffff';
+  for (let i = 0; i < 160; i++) disc(c, LEFT + roll() * WIDE, roll() * 560, 0.8 + roll() * 1.2);
+
+  c.save(); // the Earth
+  c.fillStyle = '#7fc4ff26';
+  disc(c, 1060, 150, 96);
+  c.beginPath();
+  c.arc(1060, 150, 76, 0, Math.PI * 2);
+  c.clip();
+  c.fillStyle = '#3f86c4';
+  c.fillRect(960, 60, 200, 200);
+  c.fillStyle = '#5fae6b';
+  for (const [x, y, rx, ry, a] of [[1030, 120, 34, 20, 0.5], [1056, 170, 18, 32, -0.3], [1108, 130, 22, 30, 0.4], [1010, 200, 26, 12, 0]]) {
+    c.beginPath();
+    c.ellipse(x, y, rx, ry, a, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.fillStyle = '#ffffffb0';
+  for (const [x, y, w] of [[1010, 100, 70], [1060, 146, 80], [1000, 176, 60], [1070, 204, 54]]) box(c, x, y, w, 8, 4);
+  c.fillStyle = '#06102a66';
+  disc(c, 1112, 190, 92);
+  c.restore();
+
+  hills(c, '#4a5078', 560, 40, 230, 0.7);
+  hills(c, '#6a7198', 604, 18, 140, 2);
+  c.save(); // rocket
+  c.translate(120, 604);
+  c.fillStyle = '#d65f55';
+  poly(c, [-34, 0], [-18, -52], [-18, -8]);
+  poly(c, [34, 0], [18, -52], [18, -8]);
+  c.fillStyle = '#e8ecf8';
+  c.beginPath();
+  c.moveTo(-20, -8);
+  c.quadraticCurveTo(-28, -90, 0, -146);
+  c.quadraticCurveTo(28, -90, 20, -8);
+  c.fill();
+  c.fillStyle = '#d65f55';
+  c.beginPath();
+  c.moveTo(-13, -112);
+  c.quadraticCurveTo(-7, -134, 0, -146);
+  c.quadraticCurveTo(7, -134, 13, -112);
+  c.fill();
+  c.fillStyle = '#3f86c4';
+  disc(c, 0, -78, 9);
+  c.restore();
+
+  ground(c, '#8d94b8');
+  c.fillStyle = '#a6adcf';
+  c.fillRect(LEFT, FLOOR_Y, WIDE, 7);
+  for (let i = 0; i < 70; i++) {
+    const x = LEFT + roll() * WIDE;
+    const y = FLOOR_Y + 26 + roll() * 420;
+    const r = 14 + roll() * 34;
+    c.fillStyle = '#787fa5';
+    c.beginPath();
+    c.ellipse(x, y, r, r * 0.3, 0, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#6a7097';
+    c.beginPath();
+    c.ellipse(x + 2, y + 2, r * 0.8, r * 0.2, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+}
+
+export const SCENERY = { garden, beach, roof, snow, harbour, hill, moon };
 
 /** Drifting snow, worked out from the time alone. It never touches anything. */
 export function drawSnowfall(c: Ctx, time: number): void {

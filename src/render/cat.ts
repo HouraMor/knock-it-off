@@ -312,6 +312,65 @@ function outfit(c: Ctx, kind: Outfit): void {
       c.stroke();
       line(c, 1, 22, 1, 26);
       break;
+    case 'pirate':
+      c.fillStyle = '#c2453d'; // bandana
+      c.beginPath();
+      c.moveTo(-20, -7);
+      c.quadraticCurveTo(0, -29, 20, -7);
+      c.quadraticCurveTo(0, -15, -20, -7);
+      c.fill();
+      triangle(c, -18, -9, -30, -12, -25, -1);
+      c.fillStyle = '#ffffff';
+      for (const [x, y] of [[-8, -13], [0, -15.5], [8, -13]]) ellipse(c, x, y, 1.5, 1.5);
+      c.strokeStyle = c.fillStyle = INK;
+      c.lineWidth = 2;
+      line(c, -16, -8, 19, 0);
+      ellipse(c, 9, -2, 6.5, 6);
+      break;
+    case 'goggles':
+      c.strokeStyle = '#6b4636';
+      c.lineWidth = 5;
+      c.beginPath();
+      c.moveTo(-20, -9);
+      c.quadraticCurveTo(0, -20, 20, -9);
+      c.stroke();
+      for (const side of [-1, 1]) {
+        c.fillStyle = '#e8b04a';
+        ellipse(c, side * 8, -15, 7.5, 6.5);
+        c.fillStyle = '#9fe0f0';
+        ellipse(c, side * 8, -15, 5, 4.2);
+        c.fillStyle = '#ffffffc0';
+        ellipse(c, side * 8 - 1.5, -16.5, 1.6, 1.2);
+      }
+      break;
+    case 'puppy':
+      c.fillStyle = '#8a5a3a'; // floppy ears on a hairband
+      c.strokeStyle = '#d9483f';
+      c.lineWidth = 3.5;
+      c.beginPath();
+      c.moveTo(-18, -11);
+      c.quadraticCurveTo(0, -23, 18, -11);
+      c.stroke();
+      for (const side of [-1, 1]) {
+        c.beginPath();
+        c.ellipse(side * 21, -5, 7, 15, side * -0.35, 0, Math.PI * 2);
+        c.fill();
+      }
+      break;
+    case 'helmet':
+      c.fillStyle = '#cfe8ff2e';
+      c.strokeStyle = '#ffffffd9';
+      c.lineWidth = 2.5;
+      c.beginPath();
+      c.arc(0, -3, 31, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      c.strokeStyle = '#ffffff';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.arc(0, -3, 24, -2.5, -1.9);
+      c.stroke();
+      break;
   }
 }
 

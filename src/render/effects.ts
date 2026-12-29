@@ -72,9 +72,9 @@ export class Effects {
     });
   }
 
-  treat(at: Vec): void {
+  treat(at: Vec, text = '+1 pounce', color = '#ffe08a'): void {
     this.popups.push({
-      x: Math.min(1160, Math.max(120, at.x)), y: Math.max(70, at.y), text: '+1 pounce', color: '#ffe08a', size: 34, age: 0,
+      x: Math.min(1160, Math.max(120, at.x)), y: Math.max(70, at.y), text, color, size: 34, age: 0,
     });
   }
 

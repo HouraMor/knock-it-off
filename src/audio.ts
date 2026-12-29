@@ -67,6 +67,24 @@ export class Sound {
     this.tone('triangle', 990, 990, 0.25, 0.3, 0.18);
   }
 
+  catnip(): void {
+    [660, 830, 990, 1320].forEach((note, i) => this.tone('sine', note, note * 1.02, 0.2, 0.22, i * 0.07));
+  }
+
+  /** A hard knock on something that is still in one piece. */
+  crack(): void {
+    this.hiss(0.06, 2600, 0.4);
+    this.tone('triangle', 1250, 1150, 0.14, 0.25, 0.02);
+    this.tone('triangle', 1700, 1600, 0.12, 0.2, 0.07); // coins
+  }
+
+  bark(): void {
+    for (const delay of [0, 0.24, 0.62]) {
+      this.tone('sawtooth', 340, 150, 0.13, 0.4, delay);
+      this.tone('square', 230, 110, 0.12, 0.18, delay);
+    }
+  }
+
   footstep(urgency: number): void {
     this.tone('sine', 85, 40, 0.16, 0.3 + 0.7 * urgency);
     this.hiss(0.06, 250, 0.2 + 0.3 * urgency);

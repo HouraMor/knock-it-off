@@ -2,7 +2,7 @@ import type { LevelDef } from './levels';
 import type { Progress } from './storage';
 
 export type Pattern = 'tabby' | 'tuxedo' | 'plain' | 'points' | 'calico' | 'wrinkles' | 'stars' | 'spots';
-export type Outfit = 'gnome' | 'captain' | 'scarf' | 'bell';
+export type Outfit = 'gnome' | 'captain' | 'scarf' | 'bell' | 'pirate' | 'goggles' | 'puppy' | 'helmet';
 
 /** How a cat looks. Skins never change how the game plays. */
 export interface Skin {
@@ -95,6 +95,31 @@ export const SKINS: Skin[] = [
     id: 'lucky', name: 'Lucky Cat', stars: 95, pattern: 'plain', longHair: false, wears: 'bell',
     fur: '#f7c948', mark: '#d9a227', chest: '#fff0b8', paws: '#fff0b8',
     ears: '#f7c948', tail: '#eab72f', tailTip: '#fff0b8', eyes: '#7fe0a0',
+  },
+  {
+    id: 'pirate', name: 'Harbour Pirate', stars: 109, pattern: 'tabby', longHair: false, wears: 'pirate',
+    fur: '#c9825a', mark: '#8d5236', chest: '#f7e3cc', paws: '#f7e3cc',
+    ears: '#c9825a', tail: '#c9825a', tailTip: '#8d5236', eyes: '#ffd75e',
+  },
+  {
+    id: 'pilot', name: 'Kite Pilot', stars: 123, pattern: 'tuxedo', longHair: true, wears: 'goggles',
+    fur: '#7d8fa3', mark: '#5f7085', chest: '#ffffff', paws: '#ffffff',
+    ears: '#7d8fa3', tail: '#6d7f94', tailTip: '#ffffff', eyes: '#a8dd76',
+  },
+  {
+    id: 'puppy', name: 'Undercover Dog', stars: 137, pattern: 'calico', longHair: false, wears: 'puppy',
+    fur: '#fdf3e4', mark: '#c98a52', chest: '#ffffff', paws: '#ffffff',
+    ears: '#fdf3e4', tail: '#a87048', tailTip: '#ffffff', eyes: '#6cc3ff',
+  },
+  {
+    id: 'shadow', name: 'Shadow', stars: 151, pattern: 'plain', longHair: false,
+    fur: '#1f1d2e', mark: '#1f1d2e', chest: '#2d2a42', paws: '#2d2a42',
+    ears: '#1f1d2e', tail: '#1f1d2e', tailTip: '#1f1d2e', eyes: '#ffe94a', rim: '#ffe08a',
+  },
+  {
+    id: 'astronaut', name: 'Astrocat', stars: 165, pattern: 'plain', longHair: false, wears: 'helmet',
+    fur: '#f4f6ff', mark: '#c9cfe6', chest: '#f08a5c', paws: '#f08a5c',
+    ears: '#f4f6ff', tail: '#e1e6f7', tailTip: '#f08a5c', eyes: '#5fd0ff',
   },
 ];
 

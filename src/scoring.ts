@@ -11,6 +11,7 @@ export const POINTS: Record<ItemKind, number> = {
   castle: 80,
   lantern: 90,
   snowman: 110,
+  piggy: 300,
 };
 
 export const COMBO_WINDOW = 1.5; // seconds
